@@ -1,6 +1,7 @@
 const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
+const security = require('./security');
 
 const DB_PATH = path.join(__dirname, '..', 'data', 'users.json');
 
@@ -68,17 +69,29 @@ async function initPostgres() {
           created_at VARCHAR(32) NOT NULL
         );
       `);
+      try {
+        await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS hwid VARCHAR(255) DEFAULT ''`);
+        await client.query(`ALTER TABLE users ALTER COLUMN role TYPE VARCHAR(32)`);
+      } catch (migrateErr) {
+        console.error('[DB] column migrate:', migrateErr.message);
+      }
 
-      // Check if default admin accounts exist
-      const checkAdmin = await client.query(`SELECT uid FROM users WHERE LOWER(username) = 'tomoro' LIMIT 1`);
-      if (checkAdmin.rows.length === 0) {
-        await client.query(`
-          INSERT INTO users (username, password, role, subscription, sub_expiry, hwid, created_at)
-          VALUES 
-            ('TOmoro', 'GENSIS2323', 'Admin', 'Lifetime', '2099-12-31', '', '2026-01-01'),
-            ('admin', 'admin123', 'Admin', 'Lifetime', '2099-12-31', '', '2026-01-01')
-          ON CONFLICT (username) DO NOTHING;
-        `);
+      // Optional first-run admin bootstrap. Nothing is inserted by default: shipping a hardcoded
+      // admin/admin123 account was a full remote takeover waiting to happen.
+      const bootstrapUser = process.env.BOOTSTRAP_ADMIN_USER;
+      const bootstrapPass = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+      if (bootstrapUser && bootstrapPass) {
+        const checkAdmin = await client.query(
+          `SELECT uid FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1`, [bootstrapUser]
+        );
+        if (checkAdmin.rows.length === 0) {
+          await client.query(
+            `INSERT INTO users (username, password, role, subscription, sub_expiry, hwid, created_at)
+             VALUES ($1, $2, 'Admin', 'Lifetime', '2099-12-31', '', $3)
+             ON CONFLICT (username) DO NOTHING`,
+            [bootstrapUser, security.hashPassword(bootstrapPass), new Date().toISOString().split('T')[0]]
+          );
+        }
       }
       tablesInitialized = true;
     } finally {
@@ -107,11 +120,21 @@ function loadLocalDb() {
       }
     } catch (e) {}
   }
+  const bootstrapUser = process.env.BOOTSTRAP_ADMIN_USER;
+  const bootstrapPass = process.env.BOOTSTRAP_ADMIN_PASSWORD;
   return {
-    users: [
-      { uid: 1, username: 'TOmoro', password: 'GENSIS2323', role: 'Admin', subscription: 'Lifetime', subExpiry: '2099-12-31', hwid: '', createdAt: '2026-01-01' },
-      { uid: 2, username: 'admin', password: 'admin123', role: 'Admin', subscription: 'Lifetime', subExpiry: '2099-12-31', hwid: '', createdAt: '2026-01-01' }
-    ],
+    users: bootstrapUser && bootstrapPass
+      ? [{
+          uid: 1,
+          username: bootstrapUser,
+          password: security.hashPassword(bootstrapPass),
+          role: 'Admin',
+          subscription: 'Lifetime',
+          subExpiry: '2099-12-31',
+          hwid: '',
+          createdAt: new Date().toISOString().split('T')[0]
+        }]
+      : [],
     keys: []
   };
 }
@@ -189,7 +212,7 @@ async function createUser({ username, password, role = 'User', subscription = 'Ð
       `INSERT INTO users (username, password, role, subscription, sub_expiry, hwid, created_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [username.trim(), password.trim(), role, subscription, subExpiry, hwid, now]
+      [username.trim(), security.hashPassword(password), role, subscription, subExpiry, hwid, now]
     );
     return mapPgUser(res.rows[0]);
   }
@@ -200,7 +223,7 @@ async function createUser({ username, password, role = 'User', subscription = 'Ð
   const newUser = {
     uid: newUid,
     username: username.trim(),
-    password: password.trim(),
+    password: security.hashPassword(password),
     role,
     subscription,
     subExpiry,
@@ -224,7 +247,7 @@ async function updateUser(uid, fields) {
 
     if (fields.password !== undefined) {
       sets.push(`password = $${idx++}`);
-      values.push(fields.password);
+      values.push(security.hashPassword(fields.password));
     }
     if (fields.role !== undefined) {
       sets.push(`role = $${idx++}`);
@@ -254,7 +277,7 @@ async function updateUser(uid, fields) {
   const db = loadLocalDb();
   const user = db.users.find(u => u.uid === numericUid);
   if (!user) return null;
-  if (fields.password !== undefined) user.password = fields.password;
+  if (fields.password !== undefined) user.password = security.hashPassword(fields.password);
   if (fields.role !== undefined) user.role = fields.role;
   if (fields.subscription !== undefined) user.subscription = fields.subscription;
   if (fields.subExpiry !== undefined) user.subExpiry = fields.subExpiry;

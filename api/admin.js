@@ -1,5 +1,6 @@
 const db = require('./db');
 const crypto = require('crypto');
+const security = require('./security');
 
 async function parseReqBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -17,9 +18,7 @@ async function parseReqBody(req) {
 }
 
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  security.applyCors(req, res);
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 
@@ -28,6 +27,18 @@ module.exports = async (req, res) => {
     const query = req.query || (req.url && req.url.includes('?') ? Object.fromEntries(new URL(req.url, 'http://localhost').searchParams) : {});
     const body = { ...query, ...rawBody };
     const action = body.action || query.action;
+
+    // Every admin action requires a valid session belonging to a current Admin account.
+    // The previous version had no authentication at all: any visitor could reset HWIDs, hand out
+    // Admin tags or mint lifetime keys with a single request.
+    const session = security.sessionFrom(req, body);
+    if (!session) {
+      return res.status(401).json({ ok: false, error: 'Требуется авторизация администратора' });
+    }
+    const actingUser = await db.getUserByUid(session.uid);
+    if (!actingUser || !security.isAdminRole(actingUser.role)) {
+      return res.status(403).json({ ok: false, error: 'Недостаточно прав' });
+    }
 
     // 1. Reset HWID by UID
     if (action === 'reset_hwid') {
@@ -40,9 +51,11 @@ module.exports = async (req, res) => {
         return res.status(404).json({ ok: false, error: `Пользователь с UID #${uid} не найден` });
       }
       await db.updateUser(uid, { hwid: '' });
+      const safe = security.safeUser({ ...user, hwid: '' });
+      delete safe.password;
       return res.status(200).json({
         ok: true,
-        user: { ...user, hwid: '' },
+        user: safe,
         message: `HWID для UID #${uid} (${user.username}) успешно сброшен`
       });
     }
@@ -61,10 +74,12 @@ module.exports = async (req, res) => {
       if (!user) {
         return res.status(404).json({ ok: false, error: `Пользователь с UID #${uid} не найден` });
       }
-      await db.updateUser(uid, { role });
+      const updated = await db.updateUser(uid, { role });
+      const safe = security.safeUser(updated || { ...user, role });
+      delete safe.password;
       return res.status(200).json({
         ok: true,
-        user: { ...user, role },
+        user: safe,
         message: `Пользователю UID #${uid} (${user.username}) присвоен тег [${role}]`
       });
     }
@@ -110,6 +125,6 @@ module.exports = async (req, res) => {
     return res.status(400).json({ ok: false, error: 'Неизвестное действие' });
   } catch (err) {
     console.error('[API/admin] Error:', err);
-    return res.status(500).json({ ok: false, error: 'Внутренняя ошибка сервера: ' + err.message });
+    return res.status(500).json({ ok: false, error: 'Внутренняя ошибка сервера' });
   }
 };

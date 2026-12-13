@@ -122,6 +122,26 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, users });
     }
 
+    // 6. Revoke Subscription by UID
+    if (action === 'revoke_sub') {
+      const uid = parseInt(String(body.uid || '').replace(/[^0-9]/g, ''), 10);
+      if (!uid || isNaN(uid)) {
+        return res.status(400).json({ ok: false, error: 'Укажите корректный числовой UID' });
+      }
+      const user = await db.getUserByUid(uid);
+      if (!user) {
+        return res.status(404).json({ ok: false, error: `Пользователь с UID #${uid} не найден` });
+      }
+      const updated = await db.updateUser(uid, { subscription: 'Не активна', subExpiry: '' });
+      const safe = security.safeUser(updated || { ...user, subscription: 'Не активна', subExpiry: '' });
+      delete safe.password;
+      return res.status(200).json({
+        ok: true,
+        user: safe,
+        message: `Подписка у UID #${uid} (${user.username}) успешно отозвана`
+      });
+    }
+
     return res.status(400).json({ ok: false, error: 'Неизвестное действие' });
   } catch (err) {
     console.error('[API/admin] Error:', err);

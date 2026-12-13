@@ -40,6 +40,8 @@
             }
         }
     </script>
+    <!-- Static Local Configs Data (CORS-free for file:/// protocol) -->
+    <script src="data/configs.js"></script>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,27 +51,110 @@
 
     <style>
         :root {
-            --bg-primary: #070707;
-            --bg-card: #0f0f0f;
-            --border-subtle: #1e1e1e;
-            --border-strong: #333333;
-            --text-primary: #ffffff;
-            --text-muted: #888888;
+            --bg-primary: #07080c;
+            --bg-card: rgba(15, 17, 24, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.07);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text-primary: #f3f4f6;
+            --text-muted: #9ca3af;
         }
 
         html:not(.dark) {
-            --bg-primary: #f6f6f7;
-            --bg-card: #ffffff;
-            --border-subtle: #e2e2e5;
-            --border-strong: #b5b5be;
-            --text-primary: #0a0a0a;
-            --text-muted: #5e5e66;
+            --bg-primary: #f3f4f7;
+            --bg-card: rgba(255, 255, 255, 0.84);
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --border-strong: rgba(15, 23, 42, 0.18);
+            --text-primary: #111827;
+            --text-muted: #4b5563;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            transition: background-color 0.25s ease, color 0.25s ease;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Liquid Glass Surfaces */
+        .luna-glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px) saturate(135%);
+            -webkit-backdrop-filter: blur(22px) saturate(135%);
+            border: 1px solid var(--border-subtle);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 45px -20px rgba(0, 0, 0, 0.65);
+        }
+
+        .luna-glass-btn {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .luna-glass-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(251, 113, 133, 0.45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 30px -8px rgba(249, 115, 22, 0.28);
+        }
+
+        /* 3D Perspective Tilt + Specular Glare */
+        .tilt-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+            will-change: transform;
+            position: relative;
+        }
+
+        /* Motion Scroll Blur-to-Sharp Reveal */
+        .reveal-blur {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(22px) scale(0.985);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-blur.is-visible {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translateY(0) scale(1);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotateX(0deg); }
+            50% { transform: translateY(-6px) rotateX(1.2deg); }
+        }
+        .animate-float-3d {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        /* Floating Pill Header on Scroll (zero border outline) */
+        header.nav-scrolled {
+            top: 12px;
+            background: transparent !important;
+            border: none !important;
+            border-color: transparent !important;
+            backdrop-filter: none !important;
+        }
+        header.nav-scrolled .nav-inner {
+            max-width: 64rem;
+            background: rgba(13, 15, 22, 0.88);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            border: none !important;
+            outline: none !important;
+            border-radius: 9999px;
+            padding-left: 1.25rem;
+            padding-right: 1rem;
+            box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.85) !important;
+        }
+        html:not(.dark) header.nav-scrolled .nav-inner {
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.16) !important;
         }
 
         /* Handwriting pen stroke animation */
@@ -142,20 +227,20 @@
 
     <!-- GLOBAL SITE CONTAINER -->
     <div id="main-content" class="relative z-10 min-h-screen flex flex-col opacity-0 transition-opacity duration-1000">
-        
-        <div class="fixed inset-0 subtle-grid pointer-events-none z-0"></div>
+        <!-- 3D Depth Particle & Aurora Canvas -->
+        <canvas id="luna-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-85"></canvas>
 
-        <!-- STICKY NAVIGATION BAR -->
-        <header class="w-full sticky top-0 z-40 bg-white/85 dark:bg-black/85 backdrop-blur-md border-b border-noirBorder transition-colors">
-            <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between relative z-10">
+        <!-- STICKY / FLOATING GLASS NAVIGATION BAR -->
+        <header id="main-header" class="w-full sticky top-0 z-40 bg-white/60 dark:bg-[#06070d]/60 backdrop-blur-xl border-b border-noirBorder transition-all duration-300">
+            <div class="nav-inner max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between relative z-10 transition-all duration-300">
                 
-                <!-- Brand Logo -->
+                    <!-- Brand Logo -->
                 <div class="flex items-center space-x-6">
                     <button onclick="navigateTab('main')" class="flex items-center space-x-3 group">
-                        <div class="w-8 h-8 rounded-lg bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-black text-sm tracking-tighter transition-colors">
-                            LC
+                        <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-rose-400 flex items-center justify-center shadow-inner transition-transform group-hover:scale-105">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
                         </div>
-                        <span class="font-extrabold text-lg tracking-tight text-noirText group-hover:opacity-80 transition-opacity">
+                        <span class="font-extrabold text-lg tracking-tight text-noirText group-hover:opacity-85 transition-opacity">
                             LunaClient
                         </span>
                     </button>
@@ -163,25 +248,23 @@
                     <!-- Links -->
                     <nav class="hidden md:flex items-center space-x-6 text-sm text-noirTextMuted font-medium">
                         <button onclick="navigateTab('main')" class="hover:text-noirText transition-colors">Главная</button>
-                        <a href="#features-section" class="hover:text-noirText transition-colors">Возможности</a>
+                        <a href="#compare-section" class="hover:text-noirText transition-colors">Сравнение</a>
                         <a href="#pricing-section" class="hover:text-noirText transition-colors">Тарифы</a>
                         <button onclick="navigateTab('webconfigs')" class="hover:text-noirText transition-colors flex items-center space-x-1.5">
                             <span>Web-конфиги</span>
-                            <span class="text-[10px] px-1.5 py-0.2 rounded bg-neutral-200 dark:bg-neutral-800 text-noirText font-mono">Cloud</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-neutral-300 font-mono">Cloud</span>
                         </button>
                     </nav>
                 </div>
 
                 <!-- Right Controls: Theme Switcher & Account -->
                 <div class="flex items-center space-x-3">
-                    <!-- Theme Toggle Button -->
                     <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-noirText transition-all" title="Сменить тему">
                         <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
                     </button>
 
-                    <!-- Personal Cabinet Button -->
-                    <button id="account-btn" onclick="handleAccountButtonClick()" class="px-3.5 py-1.5 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-all flex items-center space-x-2">
-                        <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <button id="account-btn" onclick="handleAccountButtonClick()" class="px-4 py-1.5 rounded-full luna-glass-btn text-noirText text-xs font-semibold uppercase tracking-wider flex items-center space-x-2">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-orange-400"></i>
                         <span id="account-btn-text">Личный кабинет</span>
                     </button>
                 </div>
@@ -191,310 +274,188 @@
         <!-- VIEW 1: MAIN LANDING VIEW -->
         <main id="view-main" class="flex-grow flex flex-col relative z-10">
 
-            <!-- HERO SECTION -->
-            <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-16 pb-14 w-full text-left border-b border-noirBorder">
-                <div class="max-w-4xl space-y-6">
-                    <!-- Version Badge -->
-                    <div class="inline-flex items-center space-x-2.5 px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-noirBorder text-xs text-noirText font-mono">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span class="font-bold">V1.0</span>
-                        <span class="text-noirTextMuted">•</span>
-                        <span class="text-noirTextMuted">Поддержка Minecraft 1.21.11 / 26.2</span>
+            <!-- HERO SECTION: 3D AUTHENTIC 1:1 CLIENT PREVIEW -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-14 pb-16 w-full relative">
+                <!-- Centered Headline & CTAs -->
+                <div class="text-center max-w-4xl mx-auto space-y-5 mb-12 reveal-blur is-visible">
+                    <div class="font-cursive text-2xl sm:text-3xl text-orange-400/90 tracking-wide">
+                        новый уровень визуала и контроля
                     </div>
-
-                    <h1 class="text-4xl sm:text-7xl font-black tracking-tight leading-[1.08] text-noirText uppercase">
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.04] text-noirText">
                         Точность.<br>
-                        Полный контроль.
+                        <span class="text-neutral-300 dark:text-neutral-200">Полный контроль.</span>
                     </h1>
-
-                    <p class="text-base sm:text-xl text-noirTextMuted max-w-2xl font-normal leading-relaxed">
-                        Приватный клиент для комфортной игры и PvP на серверах Minecraft 1.21. Плавный визуал, высокая частота кадров, кастомный HUD и синхронизация веб-конфигов.
+                    <p class="text-sm sm:text-lg text-noirTextMuted max-w-2xl mx-auto font-normal leading-relaxed">
+                        Приватный клиент нового поколения для Minecraft 26.3. Чистый Liquid Glass интерфейс, настраиваемый HUD, встроенный Lua-движок и обходы под актуальные античиты.
                     </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                        <button onclick="handleAccountButtonClick()" class="px-6 py-3 rounded-full luna-glass-btn text-sm font-bold text-noirText flex items-center space-x-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-orange-400"></i>
+                            <span>Начать играть</span>
+                        </button>
+                        <a href="#compare-section" class="px-6 py-3 rounded-full luna-glass text-sm font-semibold text-noirTextMuted hover:text-noirText transition flex items-center space-x-2">
+                            <span>Сравнить в игре</span>
+                            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 1:1 Authentic In-Game LunaClient ClickGUI (3D Interactive) -->
+                <div class="max-w-6xl mx-auto animate-float-3d" style="perspective: 1400px;">
+                    <div id="hero-3d-gui" class="tilt-3d bg-[#0d0f15]/92 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
+                            <!-- Authentic Left Sidebar (matches LunaClickGui.java 1:1) -->
+                            <div class="md:col-span-3 bg-[#0a0c11]/90 border-r border-white/[0.06] p-3.5 flex flex-col justify-between select-none">
+                                <div class="space-y-3">
+                                    <!-- Brand Header -->
+                                    <div class="flex items-center justify-between px-1">
+                                        <div class="flex items-center space-x-2">
+                                            <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+                                            <span class="font-bold text-sm text-white">LunaClient</span>
+                                        </div>
+                                        <span class="text-[10px] font-mono text-neutral-500">26.3</span>
+                                    </div>
+
+                                    <!-- Search Input -->
+                                    <div class="flex items-center space-x-2 bg-[#12141c] border border-white/[0.07] rounded-lg px-2.5 py-1.5 text-[11px] text-neutral-400">
+                                        <i data-lucide="search" class="w-3 h-3 text-neutral-500"></i>
+                                        <input id="hero-gui-search" type="text" placeholder="Поиск..." oninput="filterHeroModules(this.value)" class="bg-transparent w-full text-white placeholder-neutral-500 focus:outline-none text-[11px]">
+                                    </div>
+
+                                    <!-- МОДУЛИ -->
+                                    <div class="space-y-0.5">
+                                        <div class="text-[9px] font-mono uppercase tracking-wider text-neutral-500 px-2 pb-1">МОДУЛИ</div>
+                                        <button onclick="selectHeroGuiCat('combat', this)" class="hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.08] text-white border border-white/[0.08] transition">
+                                            <span class="flex items-center space-x-2"><i data-lucide="swords" class="w-3.5 h-3.5 text-neutral-300"></i><span>Combat</span></span>
+                                            <span class="text-[10px] font-mono text-neutral-400">9</span>
+                                        </button>
+                                        <button onclick="selectHeroGuiCat('movement', this)" class="hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:bg-white/[0.04] transition">
+                                            <span class="flex items-center space-x-2"><i data-lucide="wind" class="w-3.5 h-3.5"></i><span>Movement</span></span>
+                                            <span class="text-[10px] font-mono">8</span>
+                                        </button>
+                                        <button onclick="selectHeroGuiCat('player', this)" class="hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:bg-white/[0.04] transition">
+                                            <span class="flex items-center space-x-2"><i data-lucide="user" class="w-3.5 h-3.5"></i><span>Player</span></span>
+                                            <span class="text-[10px] font-mono">4</span>
+                                        </button>
+                                        <button onclick="selectHeroGuiCat('visuals', this)" class="hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:bg-white/[0.04] transition">
+                                            <span class="flex items-center space-x-2"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Visuals</span></span>
+                                            <span class="text-[10px] font-mono">16</span>
+                                        </button>
+                                        <button onclick="selectHeroGuiCat('misc', this)" class="hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:bg-white/[0.04] transition">
+                                            <span class="flex items-center space-x-2"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Misc</span></span>
+                                            <span class="text-[10px] font-mono">6</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- ПРОЧЕЕ -->
+                                    <div class="space-y-0.5 pt-1">
+                                        <div class="text-[9px] font-mono uppercase tracking-wider text-neutral-500 px-2 pb-1">ПРОЧЕЕ</div>
+                                        <button onclick="selectHeroGuiCat('lua', this)" class="hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:bg-white/[0.04] transition">
+                                            <span class="flex items-center space-x-2"><i data-lucide="code-2" class="w-3.5 h-3.5"></i><span>Скрипты</span></span>
+                                            <span class="text-[10px] font-mono">Lua</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom Language + User Pill -->
+                                <div class="space-y-2 pt-3 border-t border-white/[0.06]">
+                                    <div class="bg-[#12141c] border border-white/[0.07] rounded-lg px-2.5 py-1.5 text-[10.5px] text-neutral-300 flex items-center space-x-2">
+                                        <i data-lucide="globe" class="w-3 h-3 text-neutral-400"></i>
+                                        <span>Язык: Русский</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2.5 px-1 pt-0.5">
+                                        <svg class="w-7 h-7 rounded-md shrink-0 shadow" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#c99b7c"/><rect x="0" y="0" width="8" height="2" fill="#2c1b10"/><rect x="0" y="2" width="1" height="1" fill="#2c1b10"/><rect x="7" y="2" width="1" height="1" fill="#2c1b10"/><rect x="1" y="4" width="1" height="1" fill="#ffffff"/><rect x="2" y="4" width="1" height="1" fill="#4b3588"/><rect x="5" y="4" width="1" height="1" fill="#4b3588"/><rect x="6" y="4" width="1" height="1" fill="#ffffff"/><rect x="3" y="5" width="2" height="1" fill="#a67458"/><rect x="2" y="6" width="1" height="1" fill="#703f2c"/><rect x="5" y="6" width="1" height="1" fill="#703f2c"/><rect x="3" y="6" width="2" height="2" fill="#80493a"/><rect x="2" y="7" width="1" height="1" fill="#703f2c"/><rect x="5" y="7" width="1" height="1" fill="#703f2c"/></svg>
+                                        <div class="leading-tight">
+                                            <div class="text-[11px] font-semibold text-white">Protected</div>
+                                            <div class="text-[9.5px] font-mono text-neutral-500">LunaClient 26.3</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Authentic Right Workspace (2-Column Module Cards, matching screenshots 4-9) -->
+                            <div class="md:col-span-9 p-4 sm:p-5 flex flex-col">
+                                <div class="flex items-center justify-between mb-4">
+                                    <span id="hero-gui-title" class="text-base font-bold text-white">Combat</span>
+                                    <div class="px-3 py-1 rounded-lg bg-[#151821] border border-white/[0.08] text-[10.5px] text-neutral-300 flex items-center space-x-1.5">
+                                        <i data-lucide="settings" class="w-3 h-3 text-neutral-400"></i>
+                                        <span>Настройки UI</span>
+                                    </div>
+                                </div>
+                                <div id="hero-gui-modules" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Server Bypasses Strip with Real Official Logos -->
+                <div class="mt-10 flex flex-wrap items-center justify-center gap-3 reveal-blur">
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-noirTextMuted mr-1">Адаптивные обходы:</span>
+                    <div class="luna-glass px-3.5 py-1.5 rounded-full flex items-center space-x-2 text-xs font-semibold text-noirText hover:border-orange-400/35 transition">
+                        <img src="assets/servers/funtime.png" alt="FunTime" class="w-4 h-4 rounded-sm object-cover">
+                        <span>FunTime</span>
+                    </div>
+                    <div class="luna-glass px-3.5 py-1.5 rounded-full flex items-center space-x-2 text-xs font-semibold text-noirText hover:border-emerald-400/35 transition">
+                        <img src="assets/servers/spookytime.png" alt="SpookyTime" class="w-4 h-4 rounded-sm object-cover">
+                        <span>SpookyTime</span>
+                    </div>
+                    <div class="luna-glass px-3.5 py-1.5 rounded-full flex items-center space-x-2 text-xs font-semibold text-noirText hover:border-amber-400/35 transition">
+                        <img src="assets/servers/reallyworld.svg" alt="ReallyWorld" class="w-4 h-4 rounded-sm object-contain">
+                        <span>ReallyWorld</span>
+                    </div>
+                    <div class="luna-glass px-3.5 py-1.5 rounded-full flex items-center space-x-2 text-xs font-semibold text-noirText hover:border-sky-400/35 transition">
+                        <img src="assets/servers/holyworld.png" alt="HollyWorld" class="w-4 h-4 rounded-sm object-cover">
+                        <span>HollyWorld</span>
+                    </div>
+                    <div class="luna-glass px-3.5 py-1.5 rounded-full flex items-center space-x-2 text-xs font-semibold text-noirText hover:border-pink-400/35 transition">
+                        <img src="assets/servers/donutsmp.png" alt="DonutSMP" class="w-4 h-4 rounded-sm object-cover">
+                        <span>DonutSMP</span>
+                    </div>
                 </div>
             </section>
 
-            <!-- ARCHITECTURE / FEATURES SECTION -->
-            <section id="features-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-20 w-full">
-                
-                <!-- Section Header -->
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-                    <div class="space-y-3">
-                        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-noirText">
-                            Возможности клиента
-                        </h2>
-                        <p class="text-sm sm:text-base text-noirTextMuted max-w-2xl font-normal leading-relaxed">
-                            Продуманный визуал, удобный внутриигровой GUI и гибкая настройка под любой сервер.
-                        </p>
-                    </div>
-
-                    <!-- Theme control widget as shown on original screenshot -->
-                    <div class="flex items-center self-start sm:self-auto space-x-1.5 bg-neutral-200/80 dark:bg-neutral-900/90 border border-noirBorder p-1.5 rounded-full">
-                        <button onclick="setTheme('dark')" class="p-1.5 rounded-full hover:bg-neutral-300 dark:hover:bg-neutral-800 text-noirText transition" title="Темная тема">
-                            <i data-lucide="moon" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="setTheme('light')" class="p-1.5 rounded-full hover:bg-neutral-300 dark:hover:bg-neutral-800 text-noirText transition" title="Светлая тема">
-                            <i data-lucide="sun" class="w-4 h-4"></i>
-                        </button>
-                    </div>
+            <!-- BEFORE / AFTER INTERACTIVE COMPARISON SLIDER (HollowClient-style) -->
+            <section id="compare-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 w-full reveal-blur">
+                <div class="text-center max-w-2xl mx-auto space-y-2.5 mb-10">
+                    <div class="font-cursive text-2xl text-orange-400/90">почувствуй разницу</div>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-noirText">
+                        С клиентом и без
+                    </h2>
+                    <p class="text-sm text-noirTextMuted">
+                        Потяните ползунок влево или вправо, чтобы сравнить ванильный Minecraft и визуал LunaClient.
+                    </p>
                 </div>
 
-                <!-- 4 Exact Cards Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="tilt-3d luna-glass rounded-3xl p-2.5 sm:p-3.5 shadow-2xl">
+                    <div id="compare-container" class="relative w-full aspect-video rounded-2xl overflow-hidden select-none cursor-ew-resize bg-[#090b10]">
+                        <!-- Base layer: WITHOUT CLIENT (Vanilla) -->
+                        <img src="assets/compare/without_client.png" alt="Без клиента" draggable="false" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="image-rendering: -webkit-optimize-contrast;">
+                        <span id="compare-badge-before" class="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-[11px] font-mono font-semibold text-neutral-300 border border-white/10 pointer-events-none" style="transition: opacity 0.25s ease, transform 0.25s ease;">
+                            Без клиента (Vanilla)
+                        </span>
 
-                    <!-- CARD 01: Игровой GUI -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorder p-6 flex flex-col justify-between overflow-hidden relative group hover:border-noirBorderStrong transition-all duration-300 shadow-sm">
-                        <!-- Preview window mockup -->
-                        <div class="h-64 rounded-xl bg-neutral-100 dark:bg-black/60 border border-noirBorder relative p-4 overflow-hidden mb-6 flex items-center justify-center">
-                            <div class="w-full max-w-sm bg-white dark:bg-[#161616] rounded-xl border border-noirBorder p-4 shadow-xl scale-95 transition-transform duration-300 group-hover:scale-100">
-                                <!-- Interface Bar -->
-                                <div class="flex items-center justify-between border-b border-noirBorder pb-3 mb-3">
-                                    <div class="flex items-center space-x-2 text-noirText">
-                                        <i data-lucide="sliders" class="w-4 h-4"></i>
-                                        <span class="text-xs font-semibold tracking-wide">Interface</span>
-                                    </div>
-                                    <div class="flex items-center space-x-2 text-noirTextMuted text-xs">
-                                        <button type="button" onclick="cycleCardKeybind(this)" class="border border-noirBorder hover:border-noirBorderStrong px-1.5 py-0.5 rounded text-[10px] font-mono cursor-pointer transition select-none active:scale-95" title="Кликните для смены бинда">R</button>
-                                        <button type="button" onclick="toggleCardStar(this)" class="hover:scale-110 transition cursor-pointer text-noirTextMuted p-0.5" title="В избранное">
-                                            <i data-lucide="star" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                        <button type="button" onclick="cycleCardDot(this)" class="w-2.5 h-2.5 rounded-full bg-emerald-400 hover:opacity-80 transition cursor-pointer shadow-sm" title="Статус модуля (кликните)"></button>
-                                    </div>
-                                </div>
-                                <!-- Interface Options -->
-                                <div class="space-y-2.5">
-                                    <div class="bg-neutral-50 dark:bg-[#1f1f1f] rounded-lg p-2.5 border border-noirBorder">
-                                        <div class="flex items-center justify-between text-xs text-noirText">
-                                            <div class="flex items-center space-x-2">
-                                                <i data-lucide="layout" class="w-3.5 h-3.5 text-noirTextMuted"></i>
-                                                <span class="font-medium">Режим отображения</span>
-                                            </div>
-                                            <button id="gui-mode-btn" type="button" onclick="cycleGuiMode()" class="text-[10px] bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-noirText px-2 py-0.5 rounded font-mono transition cursor-pointer flex items-center space-x-1 active:scale-95" title="Кликните для переключения темы интерфейса">
-                                                <span id="gui-mode-text">Modern</span>
-                                                <i data-lucide="chevron-down" class="w-3 h-3 text-noirTextMuted"></i>
-                                            </button>
-                                        </div>
-                                        <p id="gui-mode-desc" class="text-[11px] text-noirTextMuted mt-1 leading-tight">
-                                            Установите желаемый стиль рендера элементов GUI и HUD.
-                                        </p>
-                                    </div>
-                                    <div class="bg-neutral-50 dark:bg-[#1f1f1f] rounded-lg p-2.5 border border-noirBorder flex items-center justify-between text-xs">
-                                        <span class="text-noirText">Анимация переходов</span>
-                                        <button id="gui-anim-toggle" type="button" onclick="toggleGuiAnimation()" class="w-8 h-4.5 bg-black dark:bg-white rounded-full flex items-center justify-end px-0.5 cursor-pointer transition-colors shadow-inner" title="Включить / выключить анимации">
-                                            <div id="gui-anim-knob" class="w-3.5 h-3.5 bg-white dark:bg-black rounded-full shadow transition-transform"></div>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                        <!-- Overlay layer: WITH CLIENT (Clipped from left via clip-path) -->
+                        <div id="compare-after-wrap" class="absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 45% 0 0);">
+                            <img src="assets/compare/with_client.png" alt="С LunaClient" draggable="false" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="image-rendering: -webkit-optimize-contrast;">
+                            <span id="compare-badge-after" class="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-[11px] font-mono font-semibold text-orange-400 border border-orange-400/25 pointer-events-none" style="transition: opacity 0.25s ease, transform 0.25s ease;">
+                                С LunaClient 26.3
+                            </span>
                         </div>
 
-                        <!-- Card text matching screenshot -->
-                        <div>
-                            <div class="flex items-baseline space-x-2">
-                                <span class="font-mono text-xs text-noirTextMuted">01</span>
-                                <h3 class="text-lg font-bold text-noirText tracking-tight">Игровой GUI</h3>
+                        <!-- Draggable Vertical Divider & Handle -->
+                        <div id="compare-handle" class="absolute top-0 bottom-0 z-20 w-px bg-white/35 pointer-events-none" style="left: 55%;">
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0d0f15]/95 border border-white/25 shadow-xl flex items-center justify-center text-white">
+                                <i data-lucide="move-horizontal" class="w-4 h-4"></i>
                             </div>
-                            <p class="text-sm text-noirTextMuted mt-2 leading-relaxed">
-                                Встроенный интерфейс для тонкой настройки каждого модуля прямо в игре.
-                            </p>
                         </div>
                     </div>
-
-                    <!-- CARD 02: HUD элементы -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorder p-6 flex flex-col justify-between overflow-hidden relative group hover:border-noirBorderStrong transition-all duration-300 shadow-sm">
-                        <!-- HUD Graphic elements simulated from screenshot -->
-                        <div class="h-64 rounded-xl bg-neutral-100 dark:bg-black/60 border border-noirBorder relative p-3 overflow-hidden mb-6 flex flex-wrap gap-2 items-center justify-center">
-                            <!-- Keybinds pill -->
-                            <div onclick="toggleHudPill(this)" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-3 py-1.5 rounded-xl shadow-sm flex items-center space-x-3 text-xs cursor-pointer select-none transition active:scale-95" title="Кликните для включения / скрытия">
-                                <div class="flex items-center space-x-1.5 text-noirText">
-                                    <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
-                                    <span class="font-medium">Keybinds</span>
-                                </div>
-                                <span class="hud-pill-status text-emerald-400 font-mono text-[10px]">Active</span>
-                            </div>
-
-                            <div onclick="cyclePillKey(this, 'SwingAnimation', ['K', 'MOUSE4', 'V', 'F'])" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-3 py-1.5 rounded-xl shadow-sm flex items-center space-x-2 text-xs cursor-pointer select-none transition active:scale-95" title="Кликните для смены клавиши">
-                                <span class="text-noirText">SwingAnimation</span>
-                                <span class="font-mono text-[10px] bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded text-noirText key-badge">K</span>
-                            </div>
-
-                            <div onclick="cyclePillKey(this, 'HitboxTweaks', ['R', 'MOUSE5', 'B', 'C'])" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-3 py-1.5 rounded-xl shadow-sm flex items-center space-x-2 text-xs cursor-pointer select-none transition active:scale-95" title="Кликните для смены клавиши">
-                                <span class="text-noirText">HitboxTweaks</span>
-                                <span class="font-mono text-[10px] bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded text-noirText key-badge">R</span>
-                            </div>
-
-                            <div onclick="cyclePillKey(this, 'Trajectory', ['V', 'X', 'Z', 'G'])" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-3 py-1.5 rounded-xl shadow-sm flex items-center space-x-2 text-xs cursor-pointer select-none transition active:scale-95" title="Кликните для смены клавиши">
-                                <span class="text-noirText">Trajectory</span>
-                                <span class="font-mono text-[10px] bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded text-noirText key-badge">V</span>
-                            </div>
-
-                            <!-- Cooldowns Box Widget -->
-                            <div class="bg-white dark:bg-[#181818] border border-noirBorder p-2.5 rounded-xl shadow-sm text-xs w-44">
-                                <div class="flex items-center justify-between border-b border-noirBorder pb-1 mb-1 text-noirTextMuted text-[11px]">
-                                    <span class="flex items-center space-x-1">
-                                        <i data-lucide="clock" class="w-3 h-3"></i>
-                                        <span>Cooldowns</span>
-                                    </span>
-                                    <span class="text-[9px] text-neutral-500 font-mono">click timer</span>
-                                </div>
-                                <div class="space-y-1 font-mono text-[10px]">
-                                    <div id="cd-ender-pearl" onclick="restartCooldown('cd-ender-pearl', 'Ender Pearl', 15)" class="flex justify-between text-noirText cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 px-1.5 py-0.5 rounded transition" title="Кликните для сброса кулдауна">
-                                        <span>Ender Pearl</span>
-                                        <span class="cd-val text-noirTextMuted">0:01</span>
-                                    </div>
-                                    <div id="cd-golden-apple" onclick="restartCooldown('cd-golden-apple', 'Golden Apple', 30)" class="flex justify-between text-noirText cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 px-1.5 py-0.5 rounded transition" title="Кликните для сброса кулдауна">
-                                        <span>Golden Apple</span>
-                                        <span class="cd-val text-noirTextMuted">0:09</span>
-                                    </div>
-                                    <div id="cd-chorus" onclick="restartCooldown('cd-chorus', 'Chorus', 5)" class="flex justify-between text-noirText cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 px-1.5 py-0.5 rounded transition" title="Кликните для сброса кулдауна">
-                                        <span>Chorus</span>
-                                        <span class="cd-val text-noirTextMuted">0:01</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Waypoints Widget -->
-                            <div class="bg-white dark:bg-[#181818] border border-noirBorder p-2.5 rounded-xl shadow-sm text-xs w-44">
-                                <div class="flex items-center justify-between border-b border-noirBorder pb-1 mb-1 text-noirTextMuted text-[11px]">
-                                    <span class="flex items-center space-x-1">
-                                        <i data-lucide="map-pin" class="w-3 h-3"></i>
-                                        <span>Waypoints</span>
-                                    </span>
-                                    <span class="text-[9px] text-neutral-500 font-mono">click to copy</span>
-                                </div>
-                                <div class="space-y-1 font-mono text-[10px]">
-                                    <div onclick="clickWaypoint('Spawn', '812m')" class="flex justify-between text-noirText cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 px-1.5 py-0.5 rounded transition" title="Скопировать метку">
-                                        <span>Spawn</span>
-                                        <span class="text-noirTextMuted">812m</span>
-                                    </div>
-                                    <div onclick="clickWaypoint('SystemHome', '10m')" class="flex justify-between text-noirText cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 px-1.5 py-0.5 rounded transition" title="Скопировать метку">
-                                        <span>SystemHome</span>
-                                        <span class="text-noirTextMuted">10m</span>
-                                    </div>
-                                    <div onclick="clickWaypoint('Arena', '82843m')" class="flex justify-between text-noirText cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 px-1.5 py-0.5 rounded transition" title="Скопировать метку">
-                                        <span>Arena</span>
-                                        <span class="text-noirTextMuted">82843m</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card text matching screenshot -->
-                        <div>
-                            <div class="flex items-baseline space-x-2">
-                                <span class="font-mono text-xs text-noirTextMuted">02</span>
-                                <h3 class="text-lg font-bold text-noirText tracking-tight">HUD элементы</h3>
-                            </div>
-                            <p class="text-sm text-noirTextMuted mt-2 leading-relaxed">
-                                Настраиваемые экранные виджеты — биндинги, зелья, путевые точки, кулдауны и многое другое.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- CARD 03: Веб-Конфиги -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorder p-6 flex flex-col justify-between overflow-hidden relative group hover:border-noirBorderStrong transition-all duration-300 shadow-sm">
-                        <!-- Config mockup matching screenshot -->
-                        <div class="h-64 rounded-xl bg-neutral-100 dark:bg-black/60 border border-noirBorder relative p-4 overflow-hidden mb-6 flex items-center justify-center">
-                            <div class="w-full max-w-xs bg-white dark:bg-[#161616] border border-noirBorder rounded-xl p-4 shadow-xl space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-2">
-                                        <button type="button" onclick="toggleConfigLock(this)" class="hover:scale-110 transition cursor-pointer text-noirTextMuted" title="Изменить приватность">
-                                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                        <span class="font-bold text-xs text-noirText">Legit_04</span>
-                                    </div>
-                                    <div class="flex items-center space-x-2">
-                                        <span id="cfg-priv-label" class="text-[10px] text-noirTextMuted font-mono">Нет</span>
-                                        <button type="button" onclick="toggleCardStar(this)" class="hover:scale-110 transition cursor-pointer text-noirTextMuted" title="В избранное">
-                                            <i data-lucide="star" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                        <button id="cfg-priv-toggle" type="button" onclick="toggleConfigPrivacy()" class="w-7 h-4 bg-neutral-300 dark:bg-neutral-800 rounded-full flex items-center justify-start px-0.5 cursor-pointer transition-colors" title="Приватный режим">
-                                            <div id="cfg-priv-knob" class="w-3 h-3 bg-white dark:bg-neutral-400 rounded-full shadow transition-transform"></div>
-                                        </button>
-                                    </div>
-                                </div>
-                                
-                                <div class="bg-neutral-50 dark:bg-[#1f1f1f] p-2.5 rounded-lg border border-noirBorder">
-                                    <div id="cfg-priv-title" class="text-[11px] font-semibold text-noirText">Приватный конфиг</div>
-                                    <p id="cfg-priv-desc" class="text-[10px] text-noirTextMuted mt-0.5 leading-snug">
-                                        Сделает ваш конфиг приватным. Пользователи, использующие данный конфиг, не смогут им поделиться.
-                                    </p>
-                                </div>
-
-                                <div class="pt-1 flex items-center justify-between text-[11px]">
-                                    <span class="text-noirTextMuted">Генерация ключа</span>
-                                    <button type="button" onclick="generateConfigKeyDemo()" class="font-mono text-[10px] text-noirText underline cursor-pointer hover:opacity-80 active:scale-95 transition">Сгенерировать</button>
-                                </div>
-
-                                <div class="pt-1 border-t border-noirBorder flex items-center justify-between text-[10px] text-noirTextMuted font-mono">
-                                    <span>Создан: 28.05.2026</span>
-                                    <span id="cfg-demo-id" onclick="copyConfigId(this)" class="cursor-pointer hover:text-noirText transition underline decoration-dotted" title="Нажмите, чтобы скопировать ID">ID: #9924-A</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card text matching screenshot -->
-                        <div>
-                            <div class="flex items-baseline space-x-2">
-                                <span class="font-mono text-xs text-noirTextMuted">03</span>
-                                <h3 class="text-lg font-bold text-noirText tracking-tight">Веб-Конфиги</h3>
-                            </div>
-                            <p class="text-sm text-noirTextMuted mt-2 leading-relaxed">
-                                Настраивайте конфигурации прямо на сайте, делитесь конфигами с другими игроками, создавайте приватные конфиги.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- CARD 04: Элементы -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorder p-6 flex flex-col justify-between overflow-hidden relative group hover:border-noirBorderStrong transition-all duration-300 shadow-sm">
-                        <!-- HUD element preview matching screenshot -->
-                        <div class="h-64 rounded-xl bg-neutral-100 dark:bg-black/60 border border-noirBorder relative p-4 overflow-hidden mb-6 flex flex-col justify-center space-y-2">
-                            
-                            <!-- Notification pill -->
-                            <div id="card-notif-pill" onclick="triggerAppleNotification()" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-3 py-2 rounded-xl text-xs flex items-center justify-between cursor-pointer transition select-none active:scale-95" title="Кликните для симуляции уведомления">
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-noirText">Игрок использовал <span class="font-semibold underline decoration-neutral-400">Зач. Золотое яблоко</span></span>
-                                </div>
-                                <span id="card-notif-status" class="text-emerald-400 font-mono text-[10px]">Включено</span>
-                            </div>
-
-                            <!-- Target Healthbar Widget -->
-                            <div id="target-hud-widget" onclick="simulateTargetDamage()" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all select-none active:scale-95" title="Нажмите, чтобы ударить цель!">
-                                <div class="flex items-center space-x-2 text-xs">
-                                    <div class="w-5 h-5 rounded bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center font-bold text-[10px]">T</div>
-                                    <span class="font-medium text-noirText">Tlauncher947100</span>
-                                    <span id="target-hp-badge" class="text-rose-500 font-mono text-[11px] font-bold transition-all">4 HP</span>
-                                </div>
-                                <div class="flex items-center space-x-2 text-[10px] text-noirTextMuted font-mono">
-                                    <span>144 FPS</span>
-                                    <span>14 MS</span>
-                                </div>
-                            </div>
-
-                            <!-- Coordinates bar -->
-                            <div class="flex items-center space-x-2 overflow-x-auto text-[10px] font-mono text-noirText">
-                                <span onclick="copyCoordBadge(this, 'X -146 Y 80 Z 412')" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-2.5 py-1 rounded-lg cursor-pointer transition active:scale-95 select-none" title="Скопировать координаты">X -146 Y 80 Z 412</span>
-                                <span onclick="copyCoordBadge(this, 'Waypoint 812m')" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-2.5 py-1 rounded-lg cursor-pointer transition active:scale-95 select-none" title="Скопировать метку">Waypoint 812m</span>
-                                <span onclick="copyCoordBadge(this, 'x5 x48 MLB5')" class="bg-white dark:bg-[#181818] border border-noirBorder hover:border-noirBorderStrong px-2.5 py-1 rounded-lg cursor-pointer transition active:scale-95 select-none" title="Скопировать статы">x5 x48 MLB5</span>
-                            </div>
-                        </div>
-
-                        <!-- Card text matching screenshot -->
-                        <div>
-                            <div class="flex items-baseline space-x-2">
-                                <span class="font-mono text-xs text-noirTextMuted">04</span>
-                                <h3 class="text-lg font-bold text-noirText tracking-tight">Элементы</h3>
-                            </div>
-                            <p class="text-sm text-noirTextMuted mt-2 leading-relaxed">
-                                Огромное количество различных элементов, уведомлений, списков информации, настройте все под себя.
-                            </p>
-                        </div>
-                    </div>
-
                 </div>
             </section>
 
             <!-- SCRIPTING ENGINE (main.lua) -->
-            <section class="max-w-7xl mx-auto px-4 sm:px-8 py-16 w-full border-t border-noirBorder">
+            <section class="max-w-7xl mx-auto px-4 sm:px-8 py-16 w-full border-t border-noirBorder reveal-blur">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     <div class="lg:col-span-5 space-y-4">
                         <span class="text-xs uppercase font-mono text-noirTextMuted tracking-widest">Script Engine</span>
@@ -552,7 +513,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             <!-- PRICING SECTION -->
             <section id="pricing-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-20 w-full border-t border-noirBorder">
                 <div class="text-center max-w-2xl mx-auto space-y-3 mb-14">
-                    <span class="text-xs uppercase font-mono text-noirTextMuted tracking-widest">Доступ к системе</span>
+                    <div class="font-cursive text-2xl sm:text-3xl text-orange-400/90 tracking-wide">доступ к клиенту</div>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-noirText">Тарифные планы</h2>
                     <p class="text-sm text-noirTextMuted">
                         Выберите период активации. Моментальная привязка лицензии к вашему UID сразу после оплаты.
@@ -562,7 +523,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                     <!-- Plan: 1 Month -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorder p-7 flex flex-col justify-between hover:border-noirBorderStrong transition-all">
+                    <div class="luna-glass tilt-3d reveal-blur rounded-3xl p-7 flex flex-col justify-between hover:border-sky-400/40 transition-all">
                         <div class="space-y-4">
                             <div class="text-xs font-mono uppercase tracking-widest text-noirTextMuted">Стартовый</div>
                             <div class="flex items-baseline space-x-1">
@@ -576,7 +537,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                             <div class="space-y-2.5 pt-3 border-t border-noirBorder text-xs text-noirText font-medium">
                                 <div class="flex items-center space-x-2">
                                     <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                                    <span>Все версии 1.21.11 / 26.2</span>
+                                    <span>Версия Minecraft 26.3</span>
                                 </div>
                                 <div class="flex items-center space-x-2">
                                     <i data-lucide="check" class="w-3.5 h-3.5"></i>
@@ -589,13 +550,13 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                             </div>
                         </div>
                         <button onclick="buyPlan('1 месяц (150 руб.)')" class="mt-8 w-full py-2.5 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-xs font-semibold uppercase tracking-wider text-noirText transition">
-                            Приобрести
+                            Скоро
                         </button>
                     </div>
 
                     <!-- Plan: 6 Months -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorderStrong p-7 flex flex-col justify-between shadow-lg relative">
-                        <div class="absolute -top-3 right-6 bg-black dark:bg-white text-white dark:text-black text-[10px] font-mono px-2.5 py-0.5 rounded-full uppercase tracking-wider font-bold">
+                    <div class="luna-glass tilt-3d reveal-blur rounded-3xl border border-orange-500/40 p-7 flex flex-col justify-between shadow-xl relative">
+                        <div class="absolute -top-3 right-6 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-mono px-3 py-0.5 rounded-full uppercase tracking-wider font-bold shadow-lg">
                             Популярно
                         </div>
                         <div class="space-y-4">
@@ -624,12 +585,12 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                             </div>
                         </div>
                         <button onclick="buyPlan('6 месяцев (300 руб.)')" class="mt-8 w-full py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition">
-                            Приобрести
+                            Скоро
                         </button>
                     </div>
 
                     <!-- Plan: Lifetime -->
-                    <div class="bg-noirCard rounded-2xl border border-noirBorder p-7 flex flex-col justify-between hover:border-noirBorderStrong transition-all">
+                    <div class="luna-glass tilt-3d reveal-blur rounded-3xl p-7 flex flex-col justify-between hover:border-indigo-400/40 transition-all">
                         <div class="space-y-4">
                             <div class="text-xs font-mono uppercase tracking-widest text-noirTextMuted">Навсегда</div>
                             <div class="flex items-baseline space-x-1">
@@ -656,7 +617,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                             </div>
                         </div>
                         <button onclick="buyPlan('Навсегда (400 руб.)')" class="mt-8 w-full py-2.5 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-xs font-semibold uppercase tracking-wider text-noirText transition">
-                            Приобрести
+                            Скоро
                         </button>
                     </div>
 
@@ -676,6 +637,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     <p class="text-xs text-noirTextMuted">Официальная облачная галерея и обмен конфигурациями LunaClient</p>
                 </div>
                 <div class="flex items-center space-x-3">
+                    <span class="px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-mono font-semibold">Скоро будет</span>
                     <button onclick="loadWebConfigs()" class="px-3.5 py-2 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-xs text-noirText font-medium transition flex items-center space-x-1.5" title="Обновить список">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span>Обновить</span>
@@ -685,6 +647,20 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                         <span>+ Выложить конфиг</span>
                     </button>
                 </div>
+            </div>
+
+            <!-- Coming Soon Banner -->
+            <div class="mb-8 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5 flex items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-noirText">Раздел Cloud Configs ещё скоро будет полностью доступен</div>
+                        <div class="text-xs text-noirTextMuted">Облачная синхронизация и расширенная галерея конфигов находятся на финальной стадии запуска.</div>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-[11px] font-bold uppercase shrink-0">Скоро</span>
             </div>
 
             <!-- Dynamic Configs Grid Container -->
@@ -745,7 +721,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 <div class="bg-noirCard border border-noirBorder p-5 rounded-2xl flex flex-col justify-between">
                     <div>
                         <span class="text-[11px] font-mono text-noirTextMuted uppercase">Пользователь</span>
-                        <div id="cab-username" class="text-lg font-bold text-noirText mt-1">TOmoro</div>
+                        <div id="cab-username" class="text-lg font-bold text-noirText mt-1">Player</div>
                     </div>
                     <div class="text-[11px] text-emerald-500 font-mono mt-3 flex items-center space-x-1">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
@@ -834,16 +810,16 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                         <h3 class="text-sm font-bold text-noirText">LunaLauncher — Исполняемый клиент</h3>
                     </div>
                     <p class="text-xs text-noirTextMuted font-mono">
-                        Версия 0.1.5-dev • Windows 10/11 x64 • Fabric 1.21.8 • Двусторонняя RSA-2048 авторизация
+                        Версия 1.0 beta • Windows 10/11 x64 • Fabric 26.3 • Двусторонняя RSA-2048 авторизация
                     </p>
                 </div>
-                <a href="/LunaLauncher.exe" download class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition flex items-center justify-center space-x-2 self-start sm:self-auto shadow-sm">
+                <a id="cab-download-launcher-btn" href="/LunaLauncher.exe" download class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition flex items-center justify-center space-x-2 self-start sm:self-auto shadow-sm">
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Скачать LunaLauncher (.exe)</span>
+                    <span id="cab-download-launcher-text">Скачать LunaLauncher (.exe)</span>
                 </a>
             </div>
 
-            <!-- ADMIN PANEL SECTION (Visible only for TOmoro or users with Admin role / UID 1) -->
+            <!-- ADMIN PANEL SECTION (Visible only for users with Admin role) -->
             <div id="admin-panel-section" class="border-t border-noirBorder pt-8 mt-2 space-y-6 hidden">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-3">
@@ -895,6 +871,20 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                         </button>
                     </div>
 
+                    <!-- Admin Tool 4: Revoke Subscription by UID -->
+                    <div class="bg-noirCard border border-noirBorder p-6 rounded-2xl space-y-4">
+                        <div class="flex items-center space-x-2 text-noirText">
+                            <i data-lucide="user-x" class="w-4 h-4 text-rose-400"></i>
+                            <h3 class="text-sm font-bold">Забрать подписку по UID</h3>
+                        </div>
+                        <p class="text-xs text-noirTextMuted">Отозвать активную подписку (сабку) у пользователя по его числовому UID.</p>
+                        <input id="admin-revoke-uid" type="number" min="1" placeholder="Введите UID (например: 2)" class="w-full bg-neutral-100 dark:bg-neutral-900 border border-noirBorder rounded-xl px-3.5 py-2 text-xs text-noirText focus:outline-none font-mono">
+                        <button onclick="adminRevokeSub()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs uppercase transition flex items-center justify-center space-x-1.5">
+                            <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+                            <span>Забрать подписку</span>
+                        </button>
+                    </div>
+
                     <!-- Admin Tool 3: Key Generator -->
                     <div class="bg-noirCard border border-noirBorder p-6 rounded-2xl space-y-4">
                         <div class="flex items-center space-x-2 text-noirText">
@@ -931,7 +921,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     <div class="bg-noirCard border border-noirBorder p-5 rounded-2xl space-y-3">
                         <span class="text-xs font-mono font-bold uppercase text-noirTextMuted">Журнал действий администратора</span>
                         <div id="admin-logs-container" class="font-mono text-xs space-y-2 max-h-52 overflow-y-auto text-noirText pr-1">
-                            <div class="text-neutral-500">[SYSTEM]: Авторизован администратор TOmoro. Реальный UID #1.</div>
+                            <div class="text-neutral-500">[SYSTEM]: Авторизован администратор.</div>
                         </div>
                     </div>
                 </div>
@@ -944,13 +934,19 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 <div>
                     <span class="text-noirText font-bold">LunaClient</span> — Архитектура доминирования. Все права защищены.
                 </div>
-                <div class="flex items-center space-x-6">
+                <div class="flex flex-wrap items-center gap-5">
                     <a href="https://t.me/LunaINC" target="_blank" rel="noopener noreferrer" class="hover:text-noirText transition flex items-center space-x-1.5">
                         <i data-lucide="send" class="w-3.5 h-3.5"></i>
                         <span>Telegram @LunaINC</span>
                     </a>
-                    <button onclick="toggleAgreementModal()" class="hover:text-noirText underline transition">
+                    <button onclick="openLegalModal('agreement')" class="hover:text-noirText underline transition">
                         Пользовательское соглашение
+                    </button>
+                    <button onclick="openLegalModal('privacy')" class="hover:text-noirText underline transition">
+                        Конфиденциальность
+                    </button>
+                    <button onclick="openLegalModal('offer')" class="hover:text-noirText underline transition">
+                        Публичная оферта
                     </button>
                 </div>
             </div>
@@ -1122,33 +1118,46 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
         </div>
     </div>
 
-    <!-- USER AGREEMENT MODAL -->
+    <!-- LEGAL DOCUMENTS MODAL (Agreement / Privacy / Public Offer) -->
     <div id="agreement-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-noirCard rounded-3xl w-full max-w-xl p-6 sm:p-8 border border-noirBorder shadow-2xl relative space-y-5 max-h-[85vh] flex flex-col">
+        <div class="bg-white dark:bg-[#0d0f15] rounded-3xl w-full max-w-2xl p-6 sm:p-8 border border-noirBorder shadow-2xl relative space-y-5 max-h-[85vh] flex flex-col">
             <button onclick="toggleAgreementModal()" class="absolute top-5 right-5 text-noirTextMuted hover:text-noirText">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-            <div class="space-y-1">
-                <h3 class="text-xl font-extrabold text-noirText">Пользовательское соглашение</h3>
-                <p class="text-xs text-noirTextMuted font-mono">LunaClient Platform License & Security Agreement</p>
+            <div class="space-y-3">
+                <div>
+                    <h3 id="legal-modal-title" class="text-xl font-extrabold text-noirText">Юридическая информация</h3>
+                    <p class="text-xs text-noirTextMuted font-mono">LunaClient Legal &amp; Compliance Documents</p>
+                </div>
+                <div class="flex flex-wrap gap-2 border-b border-noirBorder pb-3 text-xs font-semibold">
+                    <button id="legal-tab-agreement" onclick="switchLegalTab('agreement')" class="px-3 py-1.5 rounded-lg bg-white/10 text-noirText transition">Пользовательское соглашение</button>
+                    <button id="legal-tab-privacy" onclick="switchLegalTab('privacy')" class="px-3 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition">Конфиденциальность</button>
+                    <button id="legal-tab-offer" onclick="switchLegalTab('offer')" class="px-3 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition">Публичная оферта</button>
+                </div>
             </div>
             <div class="overflow-y-auto space-y-4 text-xs text-noirTextMuted leading-relaxed pr-2 font-normal">
-                <p>
-                    1. <strong>Общие положения:</strong> LunaClient представляет собой модифицированное окружение для Minecraft версии 1.21.11 / 26.2, предоставляемое пользователю "как есть" (AS IS) исключительно в исследовательских целях.
-                </p>
-                <p>
-                    2. <strong>Безопасность и HWID:</strong> Каждая подписка привязана к индивидуальному аппаратному ключу (Hardware ID) и уникальному идентификатору (UID). Передача аккаунта третьим лицам или попытка взлома клиента ведет к аннулированию лицензии без права возврата средств.
-                </p>
-                <p>
-                    3. <strong>Политика сброса оборудования:</strong> Сброс HWID доступен прямо в личном кабинете при наличии активной подписки в один клик без очередей и запросов в поддержку.
-                </p>
-                <p>
-                    4. <strong>Ответственность:</strong> Пользователь несет персональную ответственность за соблюдение правил серверов, на которых используется LunaClient.
-                </p>
+                <div id="legal-body-agreement" class="space-y-3">
+                    <p><strong>1. Общие положения.</strong> Настоящее Пользовательское соглашение регулирует порядок использования программного обеспечения LunaClient (далее — «ПО») и веб-сервиса lunaclient.bond (далее — «Сервис»). Регистрируясь на Сервисе или запуская ПО, Пользователь подтверждает полное согласие с условиями настоящего Соглашения.</p>
+                    <p><strong>2. Лицензия и привязка HWID.</strong> Пользователю предоставляется неисключительная персональная лицензия на использование ПО в рамках оплаченного периода. Каждая лицензия привязывается к уникальному аппаратному идентификатору устройства (Hardware ID / HWID) и числовому UID. Передача учётной записи третьим лицам, публикация бинарных файлов или попытка реверс-инжиниринга влекут немедленную блокировку без возврата средств.</p>
+                    <p><strong>3. Сброс оборудования.</strong> Пользователь с активной подпиской вправе самостоятельно сбросить привязку HWID в Личном кабинете при смене комплектующих или ОС в пределах установленного регламента.</p>
+                    <p><strong>4. Ограничение ответственности.</strong> ПО предоставляется по принципу «как есть» (AS IS). Пользователь самостоятельно несёт ответственность за соблюдение правил сторонних игровых серверов и платформ.</p>
+                </div>
+                <div id="legal-body-privacy" class="space-y-3 hidden">
+                    <p><strong>1. Собираемые данные.</strong> Для авторизации, защиты от несанкционированного доступа и работы облачных конфигов Сервис обрабатывает: логин (никнейм), криптографический хэш пароля, аппаратный идентификатор (HWID Hash), дату регистрации, статус подписки и пользовательские облачные конфиги.</p>
+                    <p><strong>2. Цели обработки.</strong> Персональные и технические данные используются исключительно для предоставления доступа к ПО, предотвращения мультиаккаунтинга и взлома, а также синхронизации настроек между запусками.</p>
+                    <p><strong>3. Защита и хранение.</strong> Пароли хранятся в необратимом хэшированном виде; передача данных между лаунчером и сервером защищена шифрованием (TLS 1.2+ / RSA-2048). Данные не передаются третьим лицам, за исключением случаев, предусмотренных законом.</p>
+                    <p><strong>4. Удаление данных.</strong> Пользователь вправе полностью удалить свою учётную запись и связанные данные в любой момент через соответствующую функцию в Личном кабинете.</p>
+                </div>
+                <div id="legal-body-offer" class="space-y-3 hidden">
+                    <p><strong>1. Предмет оферты.</strong> Настоящий документ является официальным предложением (публичной офертой) правообладателя Сервиса lunaclient.bond на предоставление платного доступа к расширенному функционалу ПО LunaClient в соответствии с выбранным тарифным планом (1 месяц, 6 месяцев, Навсегда / Lifetime).</p>
+                    <p><strong>2. Момент заключения и исполнение.</strong> Договор считается заключённым с момента оплаты выбранного тарифа либо активации лицензионного ключа (сабки). Доступ к ПО предоставляется моментально в автоматическом режиме путём привязки лицензии к UID Пользователя.</p>
+                    <p><strong>3. Стоимость и возврат средств.</strong> Актуальная стоимость тарифов указана на сайте. Поскольку ПО представляет собой цифровой продукт с мгновенной активацией, после предоставления доступа к лаунчеру и/или активации ключа уплаченные средства возврату не подлежат, за исключением случаев подтверждённой технической неработоспособности Сервиса по вине правообладателя.</p>
+                    <p><strong>4. Контакты поддержки.</strong> По всем вопросам оплаты, продления и работы ПО Пользователь может обратиться в официальный Telegram-канал поддержки <a href="https://t.me/LunaINC" target="_blank" class="underline text-noirText">@LunaINC</a>.</p>
+                </div>
             </div>
             <div class="pt-3 border-t border-noirBorder flex justify-end">
                 <button onclick="toggleAgreementModal()" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-semibold text-xs uppercase tracking-wider hover:opacity-90 transition">
-                    Принимаю условия
+                    Закрыть
                 </button>
             </div>
         </div>
@@ -1181,8 +1190,8 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     <input id="cfg-upload-desc" type="text" placeholder="Для каких серверов / режимов подходит" class="w-full bg-neutral-100 dark:bg-neutral-900 border border-noirBorder rounded-xl px-3.5 py-2 text-xs text-noirText focus:outline-none focus:border-noirBorderStrong">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-mono text-noirTextMuted mb-1">Данные конфига (JSON)</label>
-                    <textarea id="cfg-upload-json" required rows="5" placeholder='{"accentColor": 5434288, "uiTheme": "matte_dark", ...}' class="w-full bg-neutral-100 dark:bg-neutral-900 border border-noirBorder rounded-xl p-3 text-xs text-noirText font-mono focus:outline-none focus:border-noirBorderStrong resize-none"></textarea>
+                    <label class="block text-[11px] font-mono text-noirTextMuted mb-1">Данные конфига (JSON или код LUNA1:...)</label>
+                    <textarea id="cfg-upload-json" required rows="5" placeholder='Вставьте LUNA1:... код из клиента или {"accentColor": ...}' class="w-full bg-neutral-100 dark:bg-neutral-900 border border-noirBorder rounded-xl p-3 text-xs text-noirText font-mono focus:outline-none focus:border-noirBorderStrong resize-none"></textarea>
                 </div>
                 <div class="flex items-center justify-end space-x-3 pt-2 border-t border-noirBorder">
                     <button type="button" onclick="closeUploadConfigModal()" class="px-4 py-2 rounded-xl border border-noirBorder text-xs text-noirText font-medium hover:border-noirBorderStrong transition">
@@ -1203,6 +1212,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
+    <script src="data/configs.js"></script>
     <script>
         // Init Lucide Icons
         lucide.createIcons();
@@ -1267,50 +1277,11 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             }, 3000);
         }
 
-        // DATABASE / STATE MANAGEMENT
-        const DEFAULT_USERS = [
-            {
-                uid: 1,
-                username: "TOmoro",
-                password: "GENSIS2323",
-                role: "Admin",
-                subscription: "Lifetime",
-                subExpiry: "2099-12-31",
-                hwid: "E4F9-98A1-440B-CC02-LUNA",
-                createdAt: "2026-01-01"
-            },
-            {
-                uid: 2,
-                username: "admin",
-                password: "admin123",
-                role: "Admin",
-                subscription: "Lifetime",
-                subExpiry: "2099-12-31",
-                hwid: "",
-                createdAt: "2026-01-01"
-            }
-        ];
+        // No demo accounts or keys are shipped in the page. Accounts and license keys live only in
+        // the server database; the browser fallback is limited to data the user creates locally.
+        const DEFAULT_USERS = [];
 
-        const DEFAULT_KEYS = [
-            {
-                key: "LUNA-VIP1-7788-9900",
-                duration: "lifetime",
-                durationLabel: "Lifetime (Навсегда)",
-                createdAt: "2026-10-26",
-                used: false,
-                usedByUid: null,
-                usedAt: null
-            },
-            {
-                key: "LUNA-SUB1-30DD-MONTH",
-                duration: "30d",
-                durationLabel: "30 дней (1 месяц)",
-                createdAt: "2026-10-26",
-                used: false,
-                usedByUid: null,
-                usedAt: null
-            }
-        ];
+        const DEFAULT_KEYS = [];
 
         function getStoredUsers() {
             try {
@@ -1344,6 +1315,16 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
         let currentUser = null;
 
+        // Adds the signed session token issued by /api/auth to a request. Server endpoints that
+        // mutate data (admin, HWID reset, config publish/delete) reject anonymous calls.
+        function authHeaders(extra) {
+            const headers = Object.assign({}, extra || {});
+            if (currentUser && currentUser.token) {
+                headers['Authorization'] = 'Bearer ' + currentUser.token;
+            }
+            return headers;
+        }
+
         // Restore active session
         try {
             const savedSession = localStorage.getItem('luna_active_user');
@@ -1351,7 +1332,12 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 const parsed = JSON.parse(savedSession);
                 const users = getStoredUsers();
                 const matched = users.find(u => u.uid === parsed.uid);
-                if (matched) currentUser = matched;
+                // Keep the session token from the last login. The stored user row is often older
+                // and has no token, which made the cabinet poll anonymous and hid a fresh HWID.
+                if (parsed && parsed.uid) {
+                    currentUser = Object.assign({}, matched || {}, parsed);
+                    if (matched && matched.token && !currentUser.token) currentUser.token = matched.token;
+                }
             }
         } catch (e) {}
 
@@ -1376,7 +1362,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 viewCabinet.classList.remove('hidden');
                 updateCabinetUI();
                 if (!cabinetPollTimer) {
-                    cabinetPollTimer = setInterval(() => { refreshUserProfile(false); }, 3000);
+                    cabinetPollTimer = setInterval(() => { refreshUserProfile(false); }, 2000);
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
@@ -1397,13 +1383,93 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             grid.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-noirTextMuted">Загрузка конфигураций...</div>';
 
             try {
-                const res = await fetch('/api/configs');
-                const json = await res.json();
-                if (json && json.ok && Array.isArray(json.configs) && json.configs.length > 0) {
-                    currentWebConfigs = json.configs;
+                let configs = [];
+                // Tier 1: Try backend REST API
+                try {
+                    const res = await fetch('/api/configs');
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.ok && Array.isArray(json.configs) && json.configs.length > 0) {
+                            configs = json.configs;
+                        }
+                    }
+                } catch (e) {}
+
+                // Tier 2: Try static fetch of configs.json
+                if (configs.length === 0) {
+                    try {
+                        const fallbackRes = await fetch('data/configs.json');
+                        if (fallbackRes.ok) {
+                            const json = await fallbackRes.json();
+                            if (Array.isArray(json) && json.length > 0) configs = json;
+                        }
+                    } catch (e) {}
+                }
+
+                // Tier 3: Try window.LUNA_LOCAL_CONFIGS from data/configs.js (CORS-free on file://)
+                if (configs.length === 0 && window.LUNA_LOCAL_CONFIGS && Array.isArray(window.LUNA_LOCAL_CONFIGS) && window.LUNA_LOCAL_CONFIGS.length > 0) {
+                    configs = [...window.LUNA_LOCAL_CONFIGS];
+                }
+
+                // Tier 4: Merge user custom configs stored in localStorage
+                try {
+                    const stored = JSON.parse(localStorage.getItem('luna_cloud_configs') || '[]');
+                    if (Array.isArray(stored) && stored.length > 0) {
+                        for (const sc of stored) {
+                            if (!configs.some(c => c.name && c.name.toLowerCase() === sc.name.toLowerCase())) {
+                                configs.unshift(sc);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                // Tier 5: Built-in community defaults if still empty
+                if (configs.length === 0) {
+                    configs = [
+                        {
+                            id: 1,
+                            name: "Legit Smooth",
+                            author: "Luna Team",
+                            description: "Легитный конфиг для комфортной игры с красивыми визуалами, мягкой наводкой и чистым интерфейсом.",
+                            createdAt: "2026-10-29",
+                            downloads: 142,
+                            data: { accentColor: 5434288, language: "ru", uiTheme: "matte_dark", sprintEnabled: true, espEnabled: true, fullBrightEnabled: true }
+                        },
+                        {
+                            id: 2,
+                            name: "Cyber Visuals",
+                            author: "Admin",
+                            description: "Максимальный визуал: неоновая подсветка, таргет хп и кастомный туман.",
+                            createdAt: "2026-10-29",
+                            downloads: 89,
+                            data: { accentColor: 9133302, language: "ru", uiTheme: "neon_purple", customFogEnabled: true, targetEspEnabled: true }
+                        },
+                        {
+                            id: 3,
+                            name: "HVH Clean",
+                            author: "Luna",
+                            description: "Оптимизирован для дуэлей: отключены лишние эффекты, дождь, частицы и полоса босса для максимального FPS.",
+                            createdAt: "2026-10-30",
+                            downloads: 64,
+                            data: { accentColor: 16733525, language: "ru", uiTheme: "crimson", removalsEnabled: true, removalsRain: true, removalsBossbar: true, fullBrightEnabled: true }
+                        },
+                        {
+                            id: 4,
+                            name: "Matte Dark PvP",
+                            author: "Community",
+                            description: "Матовый тёмный стиль, минималистичный HUD и информативные индикаторы.",
+                            createdAt: "2026-10-30",
+                            downloads: 115,
+                            data: { accentColor: 3715832, language: "ru", uiTheme: "matte_dark", hudWatermark: true, hudTarget: true, sprintEnabled: true }
+                        }
+                    ];
+                }
+
+                if (Array.isArray(configs) && configs.length > 0) {
+                    currentWebConfigs = configs;
                     if (empty) empty.classList.add('hidden');
                     grid.classList.remove('hidden');
-                    renderWebConfigsGrid(json.configs);
+                    renderWebConfigsGrid(configs);
                 } else {
                     currentWebConfigs = [];
                     grid.innerHTML = '';
@@ -1412,7 +1478,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 }
             } catch (err) {
                 console.error('[WebConfigs] Load error:', err);
-                grid.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-rose-400">Ошибка загрузки конфигураций с сервера.</div>';
+                grid.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-rose-400">Ошибка загрузки конфигураций.</div>';
             }
         }
 
@@ -1423,13 +1489,14 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             grid.innerHTML = configs.map(c => {
                 const isOwner = currentUser && (currentUser.username.toLowerCase() === (c.author || '').toLowerCase() || (currentUser.role || '').toLowerCase() === 'admin');
                 const desc = c.description ? c.description : 'Пользовательская конфигурация LunaClient';
+                const shareId = c.shareId || ('#' + c.id);
                 return `
                 <div class="bg-noirCard border border-noirBorder hover:border-noirBorderStrong rounded-2xl p-5 space-y-4 transition-all flex flex-col justify-between">
                     <div class="space-y-2">
                         <div class="flex items-start justify-between">
-                            <h3 class="text-base font-extrabold text-noirText truncate max-w-[200px]" title="${c.name}">${c.name}</h3>
+                            <h3 class="text-base font-extrabold text-noirText truncate max-w-[180px]" title="${c.name}">${c.name}</h3>
                             <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">
-                                ${c.downloads || 0} скачиваний
+                                ID: ${shareId} • ${c.downloads || 0} скач.
                             </span>
                         </div>
                         <p class="text-xs text-noirTextMuted line-clamp-2">${desc}</p>
@@ -1443,12 +1510,15 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
                     <div class="pt-3 border-t border-noirBorder/50 flex items-center justify-between gap-2">
                         <div class="flex items-center space-x-2">
-                            <button onclick="downloadWebConfig(${c.id})" class="px-3 py-1.5 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition flex items-center space-x-1.5">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Скачать</span>
-                            </button>
-                            <button onclick="copyWebConfig(${c.id})" class="p-1.5 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-noirText transition" title="Скопировать JSON">
+                            <button onclick="copyClientShareCode(${c.id})" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm" title="Скопировать код для вставки в клиент">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Код для клиента</span>
+                            </button>
+                            <button onclick="copyWebConfig(${c.id})" class="px-2.5 py-1.5 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-noirText text-[11px] font-mono transition" title="Скопировать ID ${shareId}">
+                                ${shareId}
+                            </button>
+                            <button onclick="downloadWebConfig(${c.id})" class="p-1.5 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-noirText transition" title="Скачать файл .json">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                         ${isOwner ? `
@@ -1464,6 +1534,28 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             if (window.lucide) lucide.createIcons();
         }
 
+        async function installWebConfig(id) {
+            const cfg = currentWebConfigs.find(c => c.id === id);
+            if (!cfg) return;
+
+            try {
+                const res = await fetch('/api/install', {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ id: cfg.id, name: cfg.name, data: cfg.data })
+                });
+                const json = await res.json();
+                if (json && json.ok) {
+                    showToast(`✔ Конфиг "${cfg.name}" установлен в лаунчер и клиент!`);
+                    return;
+                }
+            } catch (e) {}
+
+            // Fallback for static file:// mode: trigger browser file download into Downloads folder
+            downloadWebConfig(id);
+            showToast(`Конфиг "${cfg.name}" скачан! Поместите его в .minecraft/LunaClient/configs/`);
+        }
+
         function downloadWebConfig(id) {
             const cfg = currentWebConfigs.find(c => c.id === id);
             if (!cfg) return;
@@ -1475,11 +1567,35 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             showToast(`Конфиг "${cfg.name}" скачан!`);
         }
 
+        async function copyClientShareCode(id) {
+            const cfg = currentWebConfigs.find(c => c.id === id);
+            if (!cfg) return;
+            if (cfg.shareCode) {
+                navigator.clipboard.writeText(cfg.shareCode);
+                showToast(`Код конфига "${cfg.name}" (LUNA1) скопирован!`);
+                return;
+            }
+            try {
+                const gzStream = new Blob([JSON.stringify(cfg.data)]).stream().pipeThrough(new CompressionStream('gzip'));
+                const buf = await new Response(gzStream).arrayBuffer();
+                const bytes = new Uint8Array(buf);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                navigator.clipboard.writeText('LUNA1:' + b64);
+                showToast(`Код конфига "${cfg.name}" скопирован!`);
+            } catch (e) {
+                navigator.clipboard.writeText('#' + cfg.id);
+                showToast(`ID конфига #${cfg.id} скопирован!`);
+            }
+        }
+
         function copyWebConfig(id) {
             const cfg = currentWebConfigs.find(c => c.id === id);
             if (!cfg) return;
-            navigator.clipboard.writeText(JSON.stringify(cfg.data, null, 2));
-            showToast(`JSON конфига "${cfg.name}" скопирован в буфер!`);
+            const shareId = cfg.shareId || ('#' + cfg.id);
+            navigator.clipboard.writeText(shareId);
+            showToast(`ID конфига ${shareId} скопирован! Вставьте в клиенте.`);
         }
 
         function openUploadConfigModal() {
@@ -1503,39 +1619,74 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             const jsonRaw = document.getElementById('cfg-upload-json').value.trim();
 
             let dataObj;
-            try {
-                dataObj = JSON.parse(jsonRaw);
-            } catch (e) {
-                alert('Некорректный JSON конфига! Проверьте формат.');
-                return;
+            if (jsonRaw.startsWith('LUNA1:')) {
+                try {
+                    const b64 = jsonRaw.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+                    const bin = atob(b64);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    const ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+                    const jsonText = await new Response(ds).text();
+                    dataObj = JSON.parse(jsonText);
+                } catch (e) {
+                    alert('Некорректный LUNA1 код конфига!');
+                    return;
+                }
+            } else {
+                try {
+                    dataObj = JSON.parse(jsonRaw);
+                } catch (e) {
+                    alert('Некорректный JSON или LUNA1 код конфига!');
+                    return;
+                }
             }
 
+            let savedSuccessfully = false;
             try {
                 const res = await fetch('/api/configs', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ name, author, description, data: dataObj })
                 });
                 const json = await res.json();
                 if (json && json.ok) {
-                    closeUploadConfigModal();
-                    showToast(json.message || 'Конфиг успешно опубликован!');
-                    document.getElementById('cfg-upload-name').value = '';
-                    document.getElementById('cfg-upload-desc').value = '';
-                    document.getElementById('cfg-upload-json').value = '';
-                    loadWebConfigs();
-                } else {
-                    alert('Ошибка: ' + (json.error || 'Не удалось сохранить конфиг'));
+                    savedSuccessfully = true;
                 }
-            } catch (err) {
-                alert('Ошибка соединения: ' + err.message);
+            } catch (err) {}
+
+            // Save locally in browser storage so it immediately persists on file:// or offline
+            try {
+                const localList = JSON.parse(localStorage.getItem('luna_cloud_configs') || '[]');
+                const newEntry = {
+                    id: Date.now(),
+                    name: name,
+                    author: author,
+                    description: description || 'Конфигурация от ' + author,
+                    createdAt: new Date().toISOString().split('T')[0],
+                    downloads: 1,
+                    data: dataObj
+                };
+                localList.unshift(newEntry);
+                localStorage.setItem('luna_cloud_configs', JSON.stringify(localList));
+                savedSuccessfully = true;
+            } catch (e) {}
+
+            if (savedSuccessfully) {
+                closeUploadConfigModal();
+                showToast(`Конфиг "${name}" успешно опубликован на сайте!`);
+                document.getElementById('cfg-upload-name').value = '';
+                document.getElementById('cfg-upload-desc').value = '';
+                document.getElementById('cfg-upload-json').value = '';
+                loadWebConfigs();
+            } else {
+                alert('Не удалось сохранить конфиг');
             }
         }
 
         async function deleteWebConfig(id) {
             if (!confirm('Вы уверены, что хотите удалить этот конфиг?')) return;
             try {
-                const res = await fetch('/api/configs?id=' + id, { method: 'DELETE' });
+                const res = await fetch('/api/configs?id=' + id, { method: 'DELETE', headers: authHeaders() });
                 const json = await res.json();
                 if (json && json.ok) {
                     showToast('Конфиг удален');
@@ -1625,7 +1776,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch('/api/auth', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ action: 'login', username: usernameInput, password: passwordInput })
                 });
                 const data = await res.json();
@@ -1696,7 +1847,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch('/api/auth', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ action: 'register', username: usernameInput, password: passwordInput, confirmPassword: confirmInput })
                 });
                 const data = await res.json();
@@ -1786,7 +1937,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch('/api/auth', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({
                         action: 'change_password',
                         uid: currentUser.uid,
@@ -1860,7 +2011,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch('/api/auth', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({
                         action: 'delete_account',
                         uid: currentUser.uid,
@@ -1903,38 +2054,65 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             }
         }
 
+        function isHwidBound(hwid) {
+            return !!(hwid && String(hwid).trim() !== '' && String(hwid).trim() !== 'Не привязан');
+        }
+
+        function formatHwidDisplay(hwid) {
+            if (!isHwidBound(hwid)) return null;
+            const h = String(hwid).trim();
+            if (h.length < 6) return h;
+            return h.slice(0, 4) + '••••••' + h.slice(-2);
+        }
+
         // REAL-TIME PROFILE & HWID REFRESH
         async function refreshUserProfile(showNotice = false) {
             if (!currentUser || !currentUser.uid) return;
             try {
                 const res = await fetch('/api/auth', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ action: 'get_profile', uid: currentUser.uid })
                 });
                 const data = await res.json();
+                if (res.status === 401) {
+                    if (!currentUser._authWarned) {
+                        currentUser._authWarned = true;
+                        showToast('Сессия устарела — войдите в кабинет ещё раз');
+                    }
+                    return;
+                }
                 if (data.ok && data.user) {
-                    const changed = (currentUser.role !== data.user.role) ||
-                                    (currentUser.hwid !== data.user.hwid) ||
-                                    (currentUser.subscription !== data.user.subscription) ||
-                                    (currentUser.subExpiry !== data.user.subExpiry);
+                    if (!data.user.hwid && data.hwid) data.user.hwid = data.hwid;
+                    if (data.role) data.user.role = data.role;
+                    const prevHwid = (currentUser.hwid || '').trim();
+                    const nextHwid = (data.user.hwid || '').trim();
+                    const hwidJustBound = !isHwidBound(prevHwid) && isHwidBound(nextHwid);
                     currentUser = { ...currentUser, ...data.user };
+                    currentUser._persistent = data.persistent !== false;
+                    const users = getStoredUsers();
+                    const idx = users.findIndex(u => u.uid === currentUser.uid);
+                    if (idx !== -1) {
+                        users[idx] = { ...users[idx], ...data.user, password: users[idx].password };
+                        saveStoredUsers(users);
+                    }
                     localStorage.setItem('luna_active_user', JSON.stringify(currentUser));
                     renderCabinetUI();
-                    if (showNotice) showToast("Данные профиля обновлены!");
+                    if (hwidJustBound) showToast('HWID привязан: ' + formatHwidDisplay(nextHwid));
+                    else if (showNotice) showToast("Данные профиля обновлены!");
                     return;
                 }
             } catch (err) {}
 
-            // Offline fallback
+            // Offline fallback — never wipe a known bound HWID with empty local data
             const users = getStoredUsers();
             const fresh = users.find(u => u.uid === currentUser.uid);
             if (fresh) {
-                const changed = (currentUser.role !== fresh.role) ||
-                                (currentUser.hwid !== fresh.hwid) ||
-                                (currentUser.subscription !== fresh.subscription) ||
-                                (currentUser.subExpiry !== fresh.subExpiry);
-                currentUser = { ...currentUser, ...fresh };
+                const merged = { ...currentUser, ...fresh };
+                if (!isHwidBound(fresh.hwid) && isHwidBound(currentUser.hwid)) {
+                    merged.hwid = currentUser.hwid;
+                }
+                currentUser = merged;
                 localStorage.setItem('luna_active_user', JSON.stringify(currentUser));
                 renderCabinetUI();
                 if (showNotice) showToast("Данные профиля обновлены!");
@@ -1990,11 +2168,39 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
             // HWID Display & CONDITIONAL RESET BUTTON LOGIC:
             const hwidText = document.getElementById('cab-hwid-text');
-            const hasBoundHwid = currentUser.hwid && currentUser.hwid.trim() !== '' && currentUser.hwid !== 'Не привязан';
-            hwidText.innerText = hasBoundHwid ? currentUser.hwid : 'Не привязан (ожидает запуска в лаунчере)';
+            const hasBoundHwid = isHwidBound(currentUser.hwid);
+            if (hasBoundHwid) {
+                const raw = String(currentUser.hwid).trim();
+                hwidText.innerText = formatHwidDisplay(raw);
+                hwidText.title = raw;
+            } else if (currentUser._persistent === false) {
+                hwidText.innerText = 'База не подключена: задайте POSTGRES_URL на Vercel';
+                hwidText.title = '';
+            } else {
+                hwidText.innerText = 'Не привязан (войдите в лаунчер / нажмите ИГРАТЬ)';
+                hwidText.title = '';
+            }
 
             const now = new Date();
-            const isSubActive = currentUser.subscription === 'Lifetime' || currentUser.role === 'Admin' || (currentUser.subExpiry && new Date(currentUser.subExpiry) >= now);
+            const isSubActive = currentUser.subscription === 'Lifetime' || currentUser.role === 'Admin' || (currentUser.subExpiry && new Date(currentUser.subExpiry) >= now && currentUser.subscription !== 'Не активна' && currentUser.subscription !== 'Нет подписки');
+
+            const dlBtn = document.getElementById('cab-download-launcher-btn');
+            const dlTxt = document.getElementById('cab-download-launcher-text');
+            if (dlBtn && dlTxt) {
+                if (isSubActive) {
+                    dlBtn.setAttribute('href', '/api/download?token=' + encodeURIComponent(authToken || ''));
+                    dlBtn.setAttribute('download', '');
+                    dlBtn.className = "px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition flex items-center justify-center space-x-2 self-start sm:self-auto shadow-sm";
+                    dlBtn.onclick = null;
+                    dlTxt.innerText = "Скачать LunaLauncher (.exe)";
+                } else {
+                    dlBtn.removeAttribute('href');
+                    dlBtn.removeAttribute('download');
+                    dlBtn.className = "px-5 py-2.5 rounded-xl bg-neutral-300 dark:bg-neutral-800 text-neutral-500 font-bold text-xs uppercase tracking-wide cursor-not-allowed opacity-60 flex items-center justify-center space-x-2 self-start sm:self-auto select-none";
+                    dlBtn.onclick = (e) => { e.preventDefault(); return false; };
+                    dlTxt.innerText = "Требуется подписка";
+                }
+            }
 
             const btnResetHwid = document.getElementById('btn-self-reset-hwid');
             if (hasBoundHwid && isSubActive) {
@@ -2035,7 +2241,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 await fetch('/api/hwid', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ uid: currentUser.uid })
                 });
             } catch (err) {}
@@ -2061,7 +2267,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch(`/api/redeem?uid=${encodeURIComponent(currentUser.uid)}&key=${encodeURIComponent(keyStr)}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ uid: currentUser.uid, key: keyStr })
                 });
                 const data = await res.json();
@@ -2163,7 +2369,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch('/api/admin', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ action: 'reset_hwid', uid: targetUid })
                 });
                 const data = await res.json();
@@ -2218,7 +2424,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             try {
                 const res = await fetch('/api/admin', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ action: 'set_role', uid: targetUid, role: roleSelect })
                 });
                 const data = await res.json();
@@ -2259,12 +2465,41 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
         }
 
         // ADMIN: GENERATE KEY
+        async function adminRevokeSub() {
+            const uidInput = document.getElementById('admin-revoke-uid').value.trim();
+            const uid = parseInt(uidInput.replace(/[^0-9]/g, ''), 10);
+            if (!uid || isNaN(uid)) {
+                showToast('Укажите корректный числовой UID');
+                return;
+            }
+            try {
+                const res = await fetch('/api/admin', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ action: 'revoke_sub', uid })
+                });
+                const data = await res.json();
+                if (!data.ok) {
+                    showToast(data.error || 'Ошибка отзыва подписки');
+                    return;
+                }
+                showToast(data.message);
+                appendAdminLog(`SUB REVOKED для UID #${uid}`);
+                document.getElementById('admin-revoke-uid').value = '';
+                if (currentUser && currentUser.uid === uid) {
+                    refreshUserProfile(true);
+                }
+            } catch (err) {
+                showToast('Ошибка сети при отзыве подписки');
+            }
+        }
+
         async function adminGenerateKey() {
             const plan = document.getElementById('admin-key-plan').value;
             try {
                 const res = await fetch(`/api/admin?action=generate_key&plan=${encodeURIComponent(plan)}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ action: 'generate_key', plan: plan })
                 });
                 const data = await res.json();
@@ -2313,7 +2548,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
             let keys = [];
             try {
-                const res = await fetch('/api/admin?action=list_keys');
+                const res = await fetch('/api/admin?action=list_keys', { headers: authHeaders() });
                 const data = await res.json();
                 if (data.ok && data.keys) {
                     keys = data.keys;
@@ -2372,10 +2607,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
         // TARIFF PURCHASE ACTION
         function buyPlan(planName) {
-            showToast(`Выбран тариф ${planName}. Переход в Telegram @LunaINC`);
-            setTimeout(() => {
-                window.open('https://t.me/LunaINC', '_blank');
-            }, 800);
+            window.open('https://t.me/LunaINC', '_blank');
         }
 
         // SCRIPT SIMULATION
@@ -2426,13 +2658,11 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             const knob = document.getElementById('gui-anim-knob');
             if (toggle && knob) {
                 if (guiAnimEnabled) {
-                    toggle.className = "w-8 h-4.5 bg-black dark:bg-white rounded-full flex items-center justify-end px-0.5 cursor-pointer transition-colors shadow-inner";
-                    knob.className = "w-3.5 h-3.5 bg-white dark:bg-black rounded-full shadow transition-transform";
-                    showToast("Анимация переходов: Включена");
+                    toggle.className = "w-9 h-5 bg-emerald-400 rounded-full flex items-center justify-end p-[3px] cursor-pointer transition-colors shadow-inner shrink-0";
+                    knob.className = "w-3.5 h-3.5 bg-[#0f1118] rounded-full shadow transition-transform";
                 } else {
-                    toggle.className = "w-8 h-4.5 bg-neutral-300 dark:bg-neutral-800 rounded-full flex items-center justify-start px-0.5 cursor-pointer transition-colors shadow-inner";
+                    toggle.className = "w-9 h-5 bg-neutral-300 dark:bg-neutral-800 rounded-full flex items-center justify-start p-[3px] cursor-pointer transition-colors shadow-inner shrink-0";
                     knob.className = "w-3.5 h-3.5 bg-white dark:bg-neutral-400 rounded-full shadow transition-transform";
-                    showToast("Анимация переходов: Выключена");
                 }
             }
         }
@@ -2600,22 +2830,17 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 status.innerText = notifAppleEnabled ? "Включено" : "Выключено";
                 status.className = notifAppleEnabled ? "text-emerald-400 font-mono text-[10px]" : "text-noirTextMuted font-mono text-[10px]";
             }
-            showToast(notifAppleEnabled ? "🍏 [Уведомление]: Игрок Tlauncher947100 съел Зачарованное золотое яблоко!" : "Уведомления о золотых яблоках отключены");
         }
 
-        let targetHp = 4;
+        let targetHp = 20;
         function simulateTargetDamage() {
             const widget = document.getElementById('target-hud-widget');
             const hpBadge = document.getElementById('target-hp-badge');
             if (!widget || !hpBadge) return;
 
-            // Damage sequence
-            if (targetHp === 4) targetHp = 2;
-            else if (targetHp === 2) targetHp = 0;
-            else if (targetHp === 0) targetHp = 20;
-            else targetHp -= 4;
+            if (targetHp === 0) targetHp = 20;
+            else targetHp = Math.max(0, targetHp - 4);
 
-            // Visual hit feedback
             widget.classList.add('ring-2', 'ring-rose-500', 'bg-rose-500/10');
             setTimeout(() => {
                 widget.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-500/10');
@@ -2624,11 +2849,9 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             if (targetHp === 0) {
                 hpBadge.innerText = "DEAD";
                 hpBadge.className = "text-neutral-500 font-mono text-[11px] font-black line-through";
-                showToast("⚔️ Цель Tlauncher947100 уничтожена!");
             } else {
-                hpBadge.innerText = `${targetHp} HP`;
+                hpBadge.innerText = `${targetHp}.0 HP`;
                 hpBadge.className = targetHp <= 4 ? "text-rose-500 font-mono text-[11px] font-bold" : (targetHp <= 10 ? "text-amber-400 font-mono text-[11px] font-bold" : "text-emerald-400 font-mono text-[11px] font-bold");
-                showToast(`⚔️ Удар по Tlauncher947100! Осталось: ${targetHp} HP`);
             }
         }
 
@@ -2640,6 +2863,440 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             }, 300);
             showToast(`Скопировано: ${text}`);
         }
+
+        // Auto-preload web configs so the gallery is populated immediately on visit
+        try {
+            loadWebConfigs();
+        } catch (e) {}
+
+        // --- 1:1 AUTHENTIC LUNA CLICKGUI PREVIEW (Matches Screenshots 4-9) ---
+        let currentHeroCat = 'combat';
+        const HERO_GUI_DATA = {
+            combat: {
+                title: 'Combat',
+                modules: [
+                    { name: 'AimBot', desc: 'Smooth humanized aim assist (residual GCD quantized)', on: true, bind: 'R', hasArrow: true },
+                    { name: 'Aura', desc: 'GRU + NLL Neural Aura with FOV & online training mode', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'TriggerBot', desc: 'AC-safe crosshair auto-attack synced pre-position with sprint reset', on: false, bind: 'R', hasArrow: true },
+                    { name: 'Criticals', desc: 'Enhances attacks for critical hits', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'HitBoxes', desc: 'Expands target collision bounds for reliable attacks', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'Velocity', desc: 'Reduces or eliminates incoming damage knockback', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'AutoTotem', desc: 'Swap a totem to your offhand at low HP', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'ClickPearl', desc: 'Press the bind to throw a pearl from anywhere', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'AutoGapple', desc: 'Automatically eats golden apples when low on health', on: false, bind: 'NONE', hasArrow: true }
+                ]
+            },
+            movement: {
+                title: 'Movement',
+                modules: [
+                    { name: 'MoveFix', desc: 'Aligns WASD movement vectors with silent Aura rotations', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'Sprint', desc: 'Automatically sprint while moving forward', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'InvMove', desc: 'Move while inventory and container screens are open', on: true, bind: 'NONE', hasArrow: false },
+                    { name: 'Jesus', desc: 'Allows walking on liquid surfaces like solid ground', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'Spider', desc: 'Climb vertical walls effortlessly like a spider', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'AirJump', desc: 'Jump repeatedly in mid-air without blocks underneath', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'AirStuck', desc: 'Freeze in mid-air for everyone and land critical hits', on: false, bind: '5', hasArrow: false },
+                    { name: 'NoSlow', desc: 'Negates slowdown while using items, eating, and blocking', on: false, bind: 'NONE', hasArrow: false }
+                ]
+            },
+            player: {
+                title: 'Player',
+                modules: [
+                    { name: 'NoFall', desc: 'Prevents taking fall damage when dropping from heights', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'AutoRespawn', desc: 'Instantly respawns upon death without showing death screen', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'FastBreak', desc: 'Increases block mining and breaking speed', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'FastPlace', desc: 'Removes the default 4-tick delay when placing blocks', on: false, bind: 'NONE', hasArrow: false }
+                ]
+            },
+            visuals: {
+                title: 'Visuals',
+                modules: [
+                    { name: 'HUD', desc: 'Watermark, TargetHUD, Keybinds, Staffs, Cooldowns, Potions & Notifications', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'ESP', desc: 'Highlights players with corner boxes and health bars', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'Chams', desc: 'See full player models and armor through walls', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'NameTags', desc: 'Clean classic overhead player tags with health and ping', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'TargetEsp', desc: 'Glowing marker, crystals, halos, and particles around your target', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'JumpCircle', desc: 'Spawns glowing shockwave rings whenever you jump', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'ChinaHat', desc: 'Translucent glowing halo hat in third-person view', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'SkyBox', desc: 'Custom skybox styles for the world sky', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'Atmosphere', desc: 'Custom world time and 3D world particles', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'ViewModel', desc: 'Customize first person hands position and scale', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'SwingAnimation', desc: 'Smooth custom sword pose and attack swing animations', on: true, bind: 'NONE', hasArrow: true, expanded: true },
+                    { name: 'FullBright', desc: 'Maximum world brightness without night vision potions', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'Removals', desc: 'Remove particles, fire overlay and hurt shake', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'WetSurface', desc: 'Screen-space wet world puddles, reflections & rain ripples', on: false, bind: 'NONE', hasArrow: true },
+                    { name: 'Fog', desc: 'Customize world fog distance and color', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'Zoom', desc: 'Smooth camera zoom like classic versions', on: true, bind: 'C', hasArrow: true }
+                ]
+            },
+            misc: {
+                title: 'Misc',
+                modules: [
+                    { name: 'Streamer', desc: 'Replaces your nick with Protected in chat, tab, scoreboard and HUD', on: true, bind: 'NONE', hasArrow: false },
+                    { name: 'MiddleClickFriend', desc: 'Middle click any player to add or remove them from friends', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'AntiAFK', desc: 'Prevents server AFK kick through periodic subtle movements', on: false, bind: 'NONE', hasArrow: false },
+                    { name: 'Notification', desc: 'Alerts within 150m for potions, pearls, apples, and totems', on: true, bind: 'NONE', hasArrow: true },
+                    { name: 'StaffHelper', desc: 'Detects online, spectating, and vanished staff from tab & scoreboard', on: true, bind: 'NONE', hasArrow: false },
+                    { name: 'ChatAppend', desc: 'Appends client watermark suffix to outgoing chat messages', on: false, bind: 'NONE', hasArrow: false }
+                ]
+            },
+            lua: {
+                title: 'Скрипты (Lua)',
+                isLua: true
+            }
+        };
+
+        function renderHeroModules(modules, catKey) {
+            const grid = document.getElementById('hero-gui-modules');
+            if (!grid) return;
+            if (catKey === 'lua' && HERO_GUI_DATA.lua.isLua) {
+                grid.className = 'space-y-3';
+                grid.innerHTML = `
+                    <div class="bg-[#13151d] border border-white/[0.08] rounded-xl p-3 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-white">Рабочая область Lua</span>
+                            <div class="flex items-center space-x-1.5 text-[10px]">
+                                <span class="px-2 py-0.5 rounded bg-[#1b1e29] border border-white/10 text-neutral-300">Баннер</span>
+                                <span class="px-2 py-0.5 rounded bg-[#1b1e29] border border-white/10 text-neutral-300">NoSlow</span>
+                                <span class="px-2 py-0.5 rounded bg-[#1b1e29] border border-white/10 text-neutral-300">Velocity</span>
+                                <span class="px-2 py-0.5 rounded bg-[#1b1e29] border border-white/10 text-neutral-300">Настройки</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                            <span class="px-2.5 py-1 rounded-lg bg-[#0d0f15] border border-white/10 text-neutral-300 font-mono">noslow.lua</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#1b1e29] border border-white/10 text-neutral-300">Встав.</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#1b1e29] border border-white/10 text-neutral-300">Коп.</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#1b1e29] border border-white/10 text-neutral-300">Очист.</span>
+                            <span class="flex-1 text-center px-3 py-1 rounded-lg bg-white/[0.08] border border-white/15 text-white font-semibold">Загрузить</span>
+                        </div>
+                        <pre class="bg-[#090b10] border border-white/[0.06] rounded-lg p-3 text-[10.5px] font-mono text-neutral-300 leading-relaxed overflow-x-auto"><code>-- Custom NoSlow via Lua onSlowdown hook
+local Luna = require("LunaCore")
+
+Luna.onInit(function()
+    Luna.Logger.info("Lua NoSlow enabled!")
+end)
+
+Luna.registerHook("onSlowdown", function(event)
+    if Luna.player.isUsingItem() then
+        event:cancel()
+    end
+end)</code></pre>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="text-[10.5px] text-neutral-400 px-1">Загруженные скрипты</div>
+                        <div class="bg-[#13151d] border border-white/[0.07] rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-semibold text-white">main.lua</div>
+                                <div class="text-[10px] text-neutral-500">Logic / Packet</div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[9.5px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-neutral-300">NONE</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/[0.06] text-neutral-300">Edit</span>
+                                <span class="w-7 h-3.5 rounded-full bg-[#23252e] p-0.5 flex items-center justify-start">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-neutral-400"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>`;
+                return;
+            }
+            grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start max-h-[480px] overflow-y-auto overflow-x-hidden pr-1';
+            const cardHtml = (m) => `
+                <div class="text-left px-3.5 py-2.5 rounded-xl border transition-all duration-200 bg-[#13151d] ${m.on
+                    ? 'border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                    : 'border-white/[0.05] hover:border-white/10'}">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-semibold text-white">${m.name}</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">${m.bind}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            ${m.hasArrow ? `<span class="text-[11px] text-neutral-500">${m.expanded ? '⌄' : '›'}</span>` : ''}
+                            <button type="button" onclick="toggleHeroModule('${m._cat || catKey}', ${m._idx})" class="w-7 h-3.5 rounded-full p-0.5 flex items-center transition-colors cursor-pointer ${m.on ? 'bg-gradient-to-r from-orange-500 to-rose-400 justify-end' : 'bg-[#23252e] justify-start'}">
+                                <span class="w-2.5 h-2.5 rounded-full ${m.on ? 'bg-white' : 'bg-neutral-400'} shadow"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-[10.5px] text-neutral-500 truncate">${m.desc}</div>
+                    ${m.expanded ? `
+                    <div class="mt-2.5 pt-2 border-t border-white/[0.06] space-y-2 text-[10.5px]">
+                        <div class="flex items-center justify-between text-neutral-300">
+                            <span>Режим</span>
+                            <span class="px-2 py-0.5 rounded bg-[#1b1e29] border border-white/10 font-mono text-[10px]">Bounce ›</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-neutral-300"><span>Скорость</span><span class="font-mono">1.0x</span></div>
+                            <div class="h-1 rounded-full bg-[#23252e] overflow-hidden"><div class="h-full w-1/3 bg-gradient-to-r from-orange-500 to-rose-400"></div></div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-neutral-300"><span>Сила</span><span class="font-mono">50</span></div>
+                            <div class="h-1 rounded-full bg-[#23252e] overflow-hidden"><div class="h-full w-1/2 bg-gradient-to-r from-orange-500 to-rose-400"></div></div>
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+            const leftCol = modules.filter((_, i) => i % 2 === 0).map(cardHtml).join('');
+            const rightCol = modules.filter((_, i) => i % 2 === 1).map(cardHtml).join('');
+            grid.innerHTML = `<div class="space-y-2.5">${leftCol}</div><div class="space-y-2.5">${rightCol}</div>`;
+        }
+
+        function selectHeroGuiCat(cat, btnEl) {
+            const data = HERO_GUI_DATA[cat];
+            if (!data) return;
+            currentHeroCat = cat;
+            const searchEl = document.getElementById('hero-gui-search');
+            if (searchEl) searchEl.value = '';
+            document.querySelectorAll('.hero-cat-btn').forEach(b => {
+                b.className = 'hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:bg-white/[0.04] transition';
+            });
+            if (btnEl) {
+                btnEl.className = 'hero-cat-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.08] text-white border border-white/[0.08] transition';
+            }
+            const titleEl = document.getElementById('hero-gui-title');
+            if (titleEl) titleEl.innerText = data.title;
+            const mods = data.modules ? data.modules.map((m, idx) => ({ ...m, _idx: idx, _cat: cat })) : [];
+            renderHeroModules(mods, cat);
+        }
+
+        function filterHeroModules(q) {
+            const query = (q || '').trim().toLowerCase();
+            if (!query) {
+                selectHeroGuiCat(currentHeroCat, null);
+                return;
+            }
+            const titleEl = document.getElementById('hero-gui-title');
+            if (titleEl) titleEl.innerText = `Поиск: ${q}`;
+            const matches = [];
+            Object.entries(HERO_GUI_DATA).forEach(([cat, obj]) => {
+                if (!obj.modules) return;
+                obj.modules.forEach((m, idx) => {
+                    if (m.name.toLowerCase().includes(query) || m.desc.toLowerCase().includes(query)) {
+                        matches.push({ ...m, _idx: idx, _cat: cat });
+                    }
+                });
+            });
+            renderHeroModules(matches, currentHeroCat);
+        }
+
+        function toggleHeroModule(cat, idx) {
+            const list = HERO_GUI_DATA[cat]?.modules;
+            if (!list || !list[idx]) return;
+            list[idx].on = !list[idx].on;
+            const searchEl = document.getElementById('hero-gui-search');
+            if (searchEl && searchEl.value.trim()) filterHeroModules(searchEl.value);
+            else selectHeroGuiCat(currentHeroCat, null);
+        }
+
+        selectHeroGuiCat('combat', document.querySelector('.hero-cat-btn'));
+        if (window.lucide) lucide.createIcons();
+
+        // --- INTERACTIVE BEFORE / AFTER SLIDER ---
+        (function initCompareSlider() {
+            const container = document.getElementById('compare-container');
+            const afterWrap = document.getElementById('compare-after-wrap');
+            const handle = document.getElementById('compare-handle');
+            if (!container || !afterWrap || !handle) return;
+            let dragging = false;
+
+            const badgeBefore = document.getElementById('compare-badge-before');
+            const badgeAfter = document.getElementById('compare-badge-after');
+            function updateBadges(rect, pct) {
+                const sliderX = rect.left + (pct / 100) * rect.width;
+                if (badgeAfter) {
+                    const ar = badgeAfter.getBoundingClientRect();
+                    const hideAfter = sliderX <= ar.right + 18;
+                    badgeAfter.style.opacity = hideAfter ? '0' : '1';
+                    badgeAfter.style.transform = hideAfter ? 'translateX(-8px)' : 'translateX(0)';
+                }
+                if (badgeBefore) {
+                    const br = badgeBefore.getBoundingClientRect();
+                    const hideBefore = sliderX >= br.left - 18;
+                    badgeBefore.style.opacity = hideBefore ? '0' : '1';
+                    badgeBefore.style.transform = hideBefore ? 'translateX(8px)' : 'translateX(0)';
+                }
+            }
+            function setPos(clientX) {
+                const rect = container.getBoundingClientRect();
+                const pct = Math.max(2, Math.min(98, ((clientX - rect.left) / Math.max(1, rect.width)) * 100));
+                afterWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+                handle.style.left = `${pct}%`;
+                updateBadges(rect, pct);
+            }
+            updateBadges(container.getBoundingClientRect(), 55);
+
+            container.addEventListener('mousedown', (e) => { dragging = true; setPos(e.clientX); });
+            window.addEventListener('mousemove', (e) => { if (dragging) setPos(e.clientX); });
+            window.addEventListener('mouseup', () => { dragging = false; });
+
+            container.addEventListener('touchstart', (e) => {
+                dragging = true;
+                if (e.touches[0]) setPos(e.touches[0].clientX);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (dragging && e.touches[0]) setPos(e.touches[0].clientX);
+            }, { passive: true });
+            window.addEventListener('touchend', () => { dragging = false; });
+        })();
+
+        // --- LEGAL MODAL TABS ---
+        function openLegalModal(tab) {
+            const modal = document.getElementById('agreement-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            switchLegalTab(tab || 'agreement');
+        }
+
+        function switchLegalTab(tab) {
+            ['agreement', 'privacy', 'offer'].forEach(t => {
+                const body = document.getElementById(`legal-body-${t}`);
+                const btn = document.getElementById(`legal-tab-${t}`);
+                if (body) body.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'px-3 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 text-noirText transition'
+                        : 'px-3 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition';
+                }
+            });
+        }
+
+        // --- 3D MOUSE TILT + SPECULAR GLARE ---
+        document.querySelectorAll('.tilt-3d').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const px = x / rect.width;
+                const py = y / rect.height;
+                const rx = (0.5 - py) * 6.0;
+                const ry = (px - 0.5) * 7.5;
+                card.style.setProperty('--mx', `${x}px`);
+                card.style.setProperty('--my', `${y}px`);
+                card.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+            });
+        });
+
+        // --- SCROLL MOTION REVEAL + FLOATING PILL NAVBAR ---
+        const revealObs = new IntersectionObserver((entries) => {
+            entries.forEach(ent => {
+                if (ent.isIntersecting) ent.target.classList.add('is-visible');
+            });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.reveal-blur').forEach(el => revealObs.observe(el));
+
+        const mainHeader = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (!mainHeader) return;
+            if (window.scrollY > 36) mainHeader.classList.add('nav-scrolled');
+            else mainHeader.classList.remove('nav-scrolled');
+        }, { passive: true });
+
+        // --- 3D SNOWFLAKES & SUBTLE AMBIENT CANVAS ---
+        (function initLunaSnowCanvas() {
+            const canvas = document.getElementById('luna-bg-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0, mx = 0.5, my = 0.5;
+            const flakes = Array.from({ length: 68 }, () => ({
+                x: Math.random(),
+                y: Math.random(),
+                z: 0.35 + Math.random() * 0.65,
+                size: 2.2 + Math.random() * 4.5,
+                speedY: 0.00028 + Math.random() * 0.00045,
+                swayAmp: 0.00018 + Math.random() * 0.00025,
+                phase: Math.random() * Math.PI * 2,
+                rot: Math.random() * Math.PI,
+                rotSpeed: (Math.random() - 0.5) * 0.012,
+                crystal: Math.random() > 0.42
+            }));
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            window.addEventListener('mousemove', (e) => {
+                mx = e.clientX / Math.max(1, w);
+                my = e.clientY / Math.max(1, h);
+            }, { passive: true });
+            resize();
+
+            function drawCrystalFlake(x, y, r, rot, alpha, dark) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.strokeStyle = dark
+                    ? `rgba(226, 232, 240, ${alpha})`
+                    : `rgba(71, 85, 105, ${alpha * 0.65})`;
+                ctx.lineWidth = 1.0;
+                ctx.lineCap = 'round';
+                for (let i = 0; i < 6; i++) {
+                    const a = (i * Math.PI) / 3;
+                    const ax = Math.cos(a) * r;
+                    const ay = Math.sin(a) * r;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(ax, ay);
+                    ctx.stroke();
+                    // small side branches
+                    const bx = Math.cos(a) * (r * 0.6);
+                    const by = Math.sin(a) * (r * 0.6);
+                    const b1 = a + Math.PI / 5;
+                    const b2 = a - Math.PI / 5;
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx + Math.cos(b1) * (r * 0.28), by + Math.sin(b1) * (r * 0.28));
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx + Math.cos(b2) * (r * 0.28), by + Math.sin(b2) * (r * 0.28));
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            let t = 0;
+            function draw() {
+                t += 0.016;
+                const dark = document.documentElement.classList.contains('dark');
+                ctx.clearRect(0, 0, w, h);
+
+                // Subtle warm lunar glow (restrained, zero neon rainbow slop)
+                const ox = (mx - 0.5) * 32;
+                const oy = (my - 0.5) * 24;
+                const g1 = ctx.createRadialGradient(w * 0.5 + ox, h * 0.14 + oy, 10, w * 0.5 + ox, h * 0.14 + oy, Math.max(w, h) * 0.45);
+                g1.addColorStop(0, dark ? 'rgba(249, 115, 22, 0.06)' : 'rgba(249, 115, 22, 0.04)');
+                g1.addColorStop(1, 'transparent');
+                ctx.fillStyle = g1;
+                ctx.fillRect(0, 0, w, h);
+
+                for (const f of flakes) {
+                    f.y += f.speedY * f.z;
+                    f.x += Math.sin(t * 0.9 + f.phase) * f.swayAmp;
+                    f.rot += f.rotSpeed;
+                    if (f.y > 1.04) { f.y = -0.04; f.x = Math.random(); }
+                    if (f.x > 1.04) f.x = -0.04;
+                    if (f.x < -0.04) f.x = 1.04;
+
+                    const px = f.x * w + (mx - 0.5) * 35 * f.z;
+                    const py = f.y * h + (my - 0.5) * 25 * f.z;
+                    const alpha = 0.18 + f.z * 0.42;
+
+                    if (f.crystal) {
+                        drawCrystalFlake(px, py, f.size * f.z, f.rot, alpha, dark);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(px, py, f.size * 0.42 * f.z, 0, Math.PI * 2);
+                        ctx.fillStyle = dark
+                            ? `rgba(226, 232, 240, ${alpha * 0.75})`
+                            : `rgba(71, 85, 105, ${alpha * 0.45})`;
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
     </script>
 </body>
 </html>

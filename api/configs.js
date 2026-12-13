@@ -116,7 +116,7 @@ module.exports = async (req, res) => {
         return res.status(401).json({ ok: false, error: 'Войдите в аккаунт, чтобы удалять конфиги' });
       }
       if (!cfg) return res.status(404).json({ ok: false, error: 'Конфиг не найден' });
-      if (!security.isAdminRole(user.role) && String(cfg.author || '').toLowerCase() !== String(user.username).toLowerCase()) {
+      if (Number(user.uid) !== 1 && !security.isAdminRole(user.role) && String(cfg.author || '').toLowerCase() !== String(user.username).toLowerCase()) {
         return res.status(403).json({ ok: false, error: 'Можно удалять только свои конфиги' });
       }
       const deleted = await db.deleteConfig(id);

@@ -60,12 +60,12 @@
         }
 
         html:not(.dark) {
-            --bg-primary: #f3f4f7;
-            --bg-card: rgba(255, 255, 255, 0.84);
+            --bg-primary: #eef1f7;
+            --bg-card: rgba(255, 255, 255, 0.90);
             --border-subtle: rgba(15, 23, 42, 0.08);
-            --border-strong: rgba(15, 23, 42, 0.18);
-            --text-primary: #111827;
-            --text-muted: #4b5563;
+            --border-strong: rgba(15, 23, 42, 0.16);
+            --text-primary: #0f172a;
+            --text-muted: #475569;
         }
 
         html {
@@ -133,27 +133,28 @@
         }
 
         /* Floating Pill Header on Scroll (zero border outline) */
-        header.nav-scrolled {
+        #main-header.nav-scrolled {
             top: 12px;
             background: transparent !important;
-            border: none !important;
+            border: 0 !important;
             border-color: transparent !important;
             backdrop-filter: none !important;
         }
-        header.nav-scrolled .nav-inner {
+        #main-header.nav-scrolled .nav-inner {
             max-width: 64rem;
-            background: rgba(13, 15, 22, 0.88);
+            background: rgba(13, 15, 22, 0.92);
             backdrop-filter: blur(22px) saturate(140%);
             -webkit-backdrop-filter: blur(22px) saturate(140%);
-            border: none !important;
-            outline: none !important;
+            border: 0 !important;
+            outline: 0 !important;
             border-radius: 9999px;
             padding-left: 1.25rem;
             padding-right: 1rem;
             box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.85) !important;
         }
-        html:not(.dark) header.nav-scrolled .nav-inner {
-            background: rgba(255, 255, 255, 0.88);
+        html:not(.dark) #main-header.nav-scrolled .nav-inner {
+            background: rgba(255, 255, 255, 0.92);
+            border: 0 !important;
             box-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.16) !important;
         }
 
@@ -283,7 +284,7 @@
                     </div>
                     <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.04] text-noirText">
                         Точность.<br>
-                        <span class="text-neutral-300 dark:text-neutral-200">Полный контроль.</span>
+                        <span class="text-neutral-900 dark:text-neutral-200">Полный контроль.</span>
                     </h1>
                     <p class="text-sm sm:text-lg text-noirTextMuted max-w-2xl mx-auto font-normal leading-relaxed">
                         Приватный клиент нового поколения для Minecraft 26.3. Чистый Liquid Glass интерфейс, настраиваемый HUD, встроенный Lua-движок и обходы под актуальные античиты.
@@ -302,7 +303,7 @@
 
                 <!-- 1:1 Authentic In-Game LunaClient ClickGUI (3D Interactive) -->
                 <div class="max-w-6xl mx-auto animate-float-3d" style="perspective: 1400px;">
-                    <div id="hero-3d-gui" class="tilt-3d bg-[#0d0f15]/92 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
+                    <div id="hero-3d-gui" class="tilt-3d bg-[#0d0f15]/95 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
                         <div class="grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
                             <!-- Authentic Left Sidebar (matches LunaClickGui.java 1:1) -->
                             <div class="md:col-span-3 bg-[#0a0c11]/90 border-r border-white/[0.06] p-3.5 flex flex-col justify-between select-none">
@@ -1120,7 +1121,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
     <!-- LEGAL DOCUMENTS MODAL (Agreement / Privacy / Public Offer) -->
     <div id="agreement-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-[#0d0f15] rounded-3xl w-full max-w-2xl p-6 sm:p-8 border border-noirBorder shadow-2xl relative space-y-5 max-h-[85vh] flex flex-col">
+        <div class="bg-white dark:bg-[#0d0f15] rounded-3xl w-full max-w-4xl p-6 sm:p-8 border border-noirBorder shadow-2xl relative space-y-5 max-h-[88vh] flex flex-col">
             <button onclick="toggleAgreementModal()" class="absolute top-5 right-5 text-noirTextMuted hover:text-noirText">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -1130,31 +1131,158 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     <p class="text-xs text-noirTextMuted font-mono">LunaClient Legal &amp; Compliance Documents</p>
                 </div>
                 <div class="flex flex-wrap gap-2 border-b border-noirBorder pb-3 text-xs font-semibold">
-                    <button id="legal-tab-agreement" onclick="switchLegalTab('agreement')" class="px-3 py-1.5 rounded-lg bg-white/10 text-noirText transition">Пользовательское соглашение</button>
-                    <button id="legal-tab-privacy" onclick="switchLegalTab('privacy')" class="px-3 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition">Конфиденциальность</button>
-                    <button id="legal-tab-offer" onclick="switchLegalTab('offer')" class="px-3 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition">Публичная оферта</button>
+                    <button id="legal-tab-agreement" onclick="switchLegalTab('agreement')" class="px-3.5 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 text-noirText transition">Пользовательское соглашение</button>
+                    <button id="legal-tab-offer" onclick="switchLegalTab('offer')" class="px-3.5 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition">Публичная оферта</button>
+                    <button id="legal-tab-privacy" onclick="switchLegalTab('privacy')" class="px-3.5 py-1.5 rounded-lg text-noirTextMuted hover:text-noirText transition">Конфиденциальность</button>
                 </div>
             </div>
-            <div class="overflow-y-auto space-y-4 text-xs text-noirTextMuted leading-relaxed pr-2 font-normal">
-                <div id="legal-body-agreement" class="space-y-3">
-                    <p><strong>1. Общие положения.</strong> Настоящее Пользовательское соглашение регулирует порядок использования программного обеспечения LunaClient (далее — «ПО») и веб-сервиса lunaclient.bond (далее — «Сервис»). Регистрируясь на Сервисе или запуская ПО, Пользователь подтверждает полное согласие с условиями настоящего Соглашения.</p>
-                    <p><strong>2. Лицензия и привязка HWID.</strong> Пользователю предоставляется неисключительная персональная лицензия на использование ПО в рамках оплаченного периода. Каждая лицензия привязывается к уникальному аппаратному идентификатору устройства (Hardware ID / HWID) и числовому UID. Передача учётной записи третьим лицам, публикация бинарных файлов или попытка реверс-инжиниринга влекут немедленную блокировку без возврата средств.</p>
-                    <p><strong>3. Сброс оборудования.</strong> Пользователь с активной подпиской вправе самостоятельно сбросить привязку HWID в Личном кабинете при смене комплектующих или ОС в пределах установленного регламента.</p>
-                    <p><strong>4. Ограничение ответственности.</strong> ПО предоставляется по принципу «как есть» (AS IS). Пользователь самостоятельно несёт ответственность за соблюдение правил сторонних игровых серверов и платформ.</p>
+
+            <div class="overflow-y-auto pr-2 flex-1">
+                <!-- TAB 1: ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ -->
+                <div id="legal-body-agreement" class="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs text-noirTextMuted leading-relaxed">
+                    <aside class="md:col-span-4 space-y-1 md:sticky md:top-0 self-start bg-black/[0.03] dark:bg-white/[0.03] border border-noirBorder rounded-2xl p-3">
+                        <a href="#agr-1" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-noirText font-medium">1. Общие положения</a>
+                        <a href="#agr-2" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">2. Характер услуг и цифровых товаров</a>
+                        <a href="#agr-3" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">3. Тарифы и лимиты</a>
+                        <a href="#agr-4" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">4. Отказ от гарантий</a>
+                        <a href="#agr-5" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">5. Законность использования</a>
+                        <a href="#agr-6" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">6. Интеллектуальная собственность</a>
+                        <a href="#agr-7" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">7. Ограничение доступа</a>
+                        <a href="#agr-8" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">8. Платежи и возвраты</a>
+                        <a href="#agr-9" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">9. Конфиденциальность</a>
+                        <a href="#agr-10" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">10. Контакты</a>
+                    </aside>
+                    <div class="md:col-span-8 space-y-4">
+                        <div id="agr-1" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">1. Общие положения</h4>
+                            <p>1.1. Настоящее Пользовательское соглашение (далее — <strong>«Соглашение»</strong>) регулирует порядок использования онлайн-сервиса <code class="font-mono">lunaclient.bond</code>, игрового клиента LunaClient и сопутствующих программных инструментов (далее — <strong>«Сервис»</strong>).</p>
+                            <p>1.2. Регистрируясь или используя Сервис, Пользователь полностью принимает настоящее Соглашение, Публичную оферту и Политику конфиденциальности.</p>
+                            <p>1.3. В случае несогласия с любым из пунктов Соглашения Пользователь обязан немедленно прекратить использование Сервиса.</p>
+                        </div>
+                        <div id="agr-2" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">2. Характер услуг и цифровых товаров</h4>
+                            <p>2.1. Сервис предоставляет цифровые товары и услуги неимущественного характера в форме неисключительной лицензии на использование клиента LunaClient для Minecraft: Java Edition (26.3), доступ к облачным конфигурациям и Lua-скриптам.</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Оптимизированный клиент LunaClient под Fabric 26.3 с повышенным FPS;</li>
+                                <li>Инструменты настройки интерфейса, визуальные индикаторы и бинды;</li>
+                                <li>Облачная синхронизация профилей (Web-конфиги) и движок скриптов Lua;</li>
+                                <li>Автоматическая загрузка и проверка актуальных версий через LunaLauncher.</li>
+                            </ul>
+                        </div>
+                        <div id="agr-3" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">3. Тарифы и лимиты</h4>
+                            <p>3.1. Доступ предоставляется по выбранному тарифу (1 месяц, 6 месяцев, Навсегда / Lifetime) и привязывается к одному устройству (HWID). Пользователь с активной подпиской может сбросить HWID в Личном кабинете.</p>
+                        </div>
+                        <div id="agr-4" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">4. Отказ от гарантий</h4>
+                            <p>4.1. ПО предоставляется по принципу «как есть» (AS IS). Сервис не связан с Mojang Studios или Microsoft и не является их официальным продуктом.</p>
+                        </div>
+                        <div id="agr-5" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">5. Законность использования</h4>
+                            <p>5.1. Пользователь несёт личную ответственность за соблюдение правил сторонних игровых серверов и платформ, на которых использует ПО.</p>
+                        </div>
+                        <div id="agr-6" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">6. Интеллектуальная собственность</h4>
+                            <p>6.1. Запрещена обратная разработка, декомпиляция, дизассемблирование, перепродажа или распространение клиента и лаунчера LunaLauncher без письменного разрешения правообладателя (за исключением случаев, прямо разрешённых ст. 1280 ГК РФ).</p>
+                        </div>
+                        <div id="agr-7" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">7. Ограничение доступа</h4>
+                            <p>7.1. При передаче аккаунта третьим лицам или попытке обхода защиты HWID/TLS лицензия аннулируется без возврата средств.</p>
+                        </div>
+                        <div id="agr-8" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">8. Платежи и возвраты</h4>
+                            <p>8.1. Порядок оплаты и возвратов регулируется Публичной офертой. После активации цифрового ключа или выдачи доступа возврат средств за фактически оказанную цифровую услугу не производится.</p>
+                        </div>
+                        <div id="agr-9" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">9. Конфиденциальность</h4>
+                            <p>9.1. Обработка технических и учётных данных описана в разделе «Конфиденциальность».</p>
+                        </div>
+                        <div id="agr-10" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">10. Контакты</h4>
+                            <p>10.1. Официальная поддержка и связь с администрацией: <a href="https://t.me/LunaINC" target="_blank" class="underline text-noirText">Telegram @LunaINC</a>.</p>
+                        </div>
+                    </div>
                 </div>
-                <div id="legal-body-privacy" class="space-y-3 hidden">
-                    <p><strong>1. Собираемые данные.</strong> Для авторизации, защиты от несанкционированного доступа и работы облачных конфигов Сервис обрабатывает: логин (никнейм), криптографический хэш пароля, аппаратный идентификатор (HWID Hash), дату регистрации, статус подписки и пользовательские облачные конфиги.</p>
-                    <p><strong>2. Цели обработки.</strong> Персональные и технические данные используются исключительно для предоставления доступа к ПО, предотвращения мультиаккаунтинга и взлома, а также синхронизации настроек между запусками.</p>
-                    <p><strong>3. Защита и хранение.</strong> Пароли хранятся в необратимом хэшированном виде; передача данных между лаунчером и сервером защищена шифрованием (TLS 1.2+ / RSA-2048). Данные не передаются третьим лицам, за исключением случаев, предусмотренных законом.</p>
-                    <p><strong>4. Удаление данных.</strong> Пользователь вправе полностью удалить свою учётную запись и связанные данные в любой момент через соответствующую функцию в Личном кабинете.</p>
+
+                <!-- TAB 2: ПУБЛИЧНАЯ ОФЕРТА -->
+                <div id="legal-body-offer" class="hidden grid grid-cols-1 md:grid-cols-12 gap-5 text-xs text-noirTextMuted leading-relaxed">
+                    <aside class="md:col-span-4 space-y-1 md:sticky md:top-0 self-start bg-black/[0.03] dark:bg-white/[0.03] border border-noirBorder rounded-2xl p-3">
+                        <a href="#off-terms" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-noirText font-medium">Термины</a>
+                        <a href="#off-2" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">2. Предмет договора</a>
+                        <a href="#off-3" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">3. Акцепт оферты</a>
+                        <a href="#off-4" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">4. Стоимость и порядок оплаты</a>
+                        <a href="#off-5" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">5. Порядок предоставления доступа</a>
+                        <a href="#off-6" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">6. Права и обязанности сторон</a>
+                        <a href="#off-7" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">7. Возврат денежных средств</a>
+                        <a href="#off-8" class="block px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">8. Ответственность и контакты</a>
+                    </aside>
+                    <div class="md:col-span-8 space-y-4">
+                        <div id="off-terms" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">Термины</h4>
+                            <p><strong>Исполнитель</strong> — администрация и правообладатель сервиса LunaClient (<code class="font-mono">lunaclient.bond</code>).</p>
+                            <p><strong>Пользователь</strong> — физическое лицо, принявшее условия настоящей публичной оферты.</p>
+                            <p><strong>Программа</strong> — клиентское ПО LunaClient (Fabric 26.3) и лаунчер LunaLauncher.</p>
+                        </div>
+                        <div id="off-2" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2.5">
+                            <h4 class="text-sm font-bold text-noirText">2. Предмет договора</h4>
+                            <p>2.1. Исполнитель предоставляет Пользователю неисключительное непередаваемое право использовать Программу для личных некоммерческих целей на оплаченный срок. Пользователь оплачивает это право.</p>
+                            <p>2.2. Состав тарифов и цены указаны на главной странице Сайта в разделе «Тарифы»:</p>
+                            <div class="border border-noirBorder rounded-xl overflow-hidden text-[11px]">
+                                <div class="grid grid-cols-2 px-3 py-2 border-b border-noirBorder"><span>Стартовый — 1 месяц</span><span class="font-mono text-noirText text-right">150 ₽</span></div>
+                                <div class="grid grid-cols-2 px-3 py-2 border-b border-noirBorder"><span>Оптимальный — 6 месяцев</span><span class="font-mono text-noirText text-right">300 ₽</span></div>
+                                <div class="grid grid-cols-2 px-3 py-2"><span>Навсегда — Lifetime</span><span class="font-mono text-noirText text-right">400 ₽</span></div>
+                            </div>
+                            <p>2.3. Подписка привязана к одному устройству пользователя (HWID). Перенести её на другое устройство можно через функцию «Сбросить HWID» в Личном кабинете.</p>
+                            <p>2.4. Программа не является официальным продуктом Mojang Studios или Microsoft и не связана с ними.</p>
+                        </div>
+                        <div id="off-3" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">3. Акцепт оферты</h4>
+                            <p>3.1. Акцептом оферты считается оплата заказа либо активация лицензионного ключа на Сайте (ст. 438 ГК РФ). С момента оплаты договор считается заключённым.</p>
+                            <p>3.2. Оферта действует бессрочно. Новая редакция не распространяется на уже оплаченные Подписки.</p>
+                        </div>
+                        <div id="off-4" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">4. Стоимость и порядок оплаты</h4>
+                            <p>4.1. Цены указаны в рублях РФ. Оплата производится единовременно без автоматических регулярных списаний — каждый новый срок Подписки Пользователь оплачивает отдельно.</p>
+                            <p>4.2. Данные банковских карт на Сайте не хранятся и не обрабатываются.</p>
+                        </div>
+                        <div id="off-5" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">5. Порядок предоставления доступа</h4>
+                            <p>5.1. После подтверждения оплаты или ввода ключа Сервис автоматически активирует подписку на учётной записи Пользователя по его UID и открывает скачивание LunaLauncher.</p>
+                            <p>5.2. Системные требования: Windows 10/11 (64 бит) и установленная среда Minecraft: Java Edition (26.3).</p>
+                        </div>
+                        <div id="off-6" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">6. Права и обязанности сторон</h4>
+                            <p>6.1. Исполнитель обязуется предоставить доступ к Программе на оплаченный срок, выпускать обновления и оказывать поддержку в Telegram <a href="https://t.me/LunaINC" target="_blank" class="underline text-noirText">@LunaINC</a>.</p>
+                            <p>6.2. Пользователь обязуется не передавать ключ и аккаунт третьим лицам, не выполнять обратную разработку, декомпиляцию или модификацию Программы (включая лаунчер), кроме случаев, разрешённых ст. 1280 ГК РФ, и не распространять Программу.</p>
+                        </div>
+                        <div id="off-7" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">7. Возврат денежных средств</h4>
+                            <p>7.1. Поскольку Программа является цифровым товаром с моментальной активацией доступа, после активации подписки/ключа возврат средств не производится, за исключением случаев подтверждённой технической неработоспособности по вине Исполнителя, не устранённой в разумный срок.</p>
+                        </div>
+                        <div id="off-8" class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                            <h4 class="text-sm font-bold text-noirText">8. Ответственность и контакты</h4>
+                            <p>8.1. Обращения по вопросам оплаты и работы Сервиса принимаются в Telegram: <a href="https://t.me/LunaINC" target="_blank" class="underline text-noirText">@LunaINC</a>.</p>
+                        </div>
+                    </div>
                 </div>
-                <div id="legal-body-offer" class="space-y-3 hidden">
-                    <p><strong>1. Предмет оферты.</strong> Настоящий документ является официальным предложением (публичной офертой) правообладателя Сервиса lunaclient.bond на предоставление платного доступа к расширенному функционалу ПО LunaClient в соответствии с выбранным тарифным планом (1 месяц, 6 месяцев, Навсегда / Lifetime).</p>
-                    <p><strong>2. Момент заключения и исполнение.</strong> Договор считается заключённым с момента оплаты выбранного тарифа либо активации лицензионного ключа (сабки). Доступ к ПО предоставляется моментально в автоматическом режиме путём привязки лицензии к UID Пользователя.</p>
-                    <p><strong>3. Стоимость и возврат средств.</strong> Актуальная стоимость тарифов указана на сайте. Поскольку ПО представляет собой цифровой продукт с мгновенной активацией, после предоставления доступа к лаунчеру и/или активации ключа уплаченные средства возврату не подлежат, за исключением случаев подтверждённой технической неработоспособности Сервиса по вине правообладателя.</p>
-                    <p><strong>4. Контакты поддержки.</strong> По всем вопросам оплаты, продления и работы ПО Пользователь может обратиться в официальный Telegram-канал поддержки <a href="https://t.me/LunaINC" target="_blank" class="underline text-noirText">@LunaINC</a>.</p>
+
+                <!-- TAB 3: ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ -->
+                <div id="legal-body-privacy" class="hidden space-y-4 text-xs text-noirTextMuted leading-relaxed">
+                    <div class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                        <h4 class="text-sm font-bold text-noirText">1. Собираемые данные</h4>
+                        <p>Для авторизации, защиты от несанкционированного доступа и работы облачных конфигов Сервис обрабатывает: логин (никнейм), криптографический хэш пароля, аппаратный идентификатор (HWID Hash), дату регистрации, статус подписки и пользовательские облачные конфиги.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                        <h4 class="text-sm font-bold text-noirText">2. Цели и защита данных</h4>
+                        <p>Пароли хранятся в необратимом хэшированном виде (<code class="font-mono">scrypt</code>), передача данных между лаунчером и сервером защищена шифрованием (TLS 1.2+ / RSA-2048). Данные не передаются третьим лицам, за исключением случаев, предусмотренных законом.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-noirBorder space-y-2">
+                        <h4 class="text-sm font-bold text-noirText">3. Удаление данных</h4>
+                        <p>Пользователь вправе полностью удалить свою учётную запись и связанные данные в любой момент через кнопку «Удалить аккаунт» в Личном кабинете.</p>
+                    </div>
                 </div>
             </div>
+
             <div class="pt-3 border-t border-noirBorder flex justify-end">
                 <button onclick="toggleAgreementModal()" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-semibold text-xs uppercase tracking-wider hover:opacity-90 transition">
                     Закрыть
@@ -1368,6 +1496,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             } else {
                 if (cabinetPollTimer) { clearInterval(cabinetPollTimer); cabinetPollTimer = null; }
                 viewMain.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -2182,7 +2311,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             }
 
             const now = new Date();
-            const isSubActive = currentUser.subscription === 'Lifetime' || currentUser.role === 'Admin' || (currentUser.subExpiry && new Date(currentUser.subExpiry) >= now && currentUser.subscription !== 'Не активна' && currentUser.subscription !== 'Нет подписки');
+            const isSubActive = Number(currentUser.uid) === 1 || currentUser.subscription === 'Lifetime' || String(currentUser.role || '').toLowerCase() === 'admin' || (currentUser.subExpiry && new Date(currentUser.subExpiry) >= now && currentUser.subscription !== 'Не активна' && currentUser.subscription !== 'Нет подписки');
 
             const dlBtn = document.getElementById('cab-download-launcher-btn');
             const dlTxt = document.getElementById('cab-download-launcher-text');
@@ -2213,7 +2342,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
 
             // Admin panel visibility: only for Admin / UID 1
             const adminSection = document.getElementById('admin-panel-section');
-            if (currentUser.role === 'Admin' || currentUser.uid === 1) {
+            if (Number(currentUser.uid) === 1 || String(currentUser.role || '').toLowerCase() === 'admin') {
                 adminSection.classList.remove('hidden');
                 refreshAdminKeysList();
             } else {

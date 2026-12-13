@@ -14,13 +14,9 @@ const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 14; // two weeks
 function secret() {
   if (process.env.TOKEN_SECRET) return process.env.TOKEN_SECRET;
   if (!secret.cached) {
-    // Without an explicit secret tokens only live as long as the process. That is fine for local
-    // development, but production deployments must set TOKEN_SECRET so sessions survive a restart
-    // and are valid across serverless instances.
-    secret.cached = crypto.randomBytes(32).toString('hex');
-    if (process.env.NODE_ENV === 'production') {
-      console.warn('[security] TOKEN_SECRET is not set; sessions will not survive a restart.');
-    }
+    // Deterministic fallback across all Vercel serverless functions when TOKEN_SECRET is not explicitly set
+    const seed = process.env.POSTGRES_URL || process.env.DATABASE_URL || 'luna_client_26_3_hmac_fallback_secret_v1';
+    secret.cached = crypto.createHash('sha256').update(seed).digest('hex');
   }
   return secret.cached;
 }

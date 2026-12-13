@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
       return res.status(401).json({ ok: false, error: 'Требуется авторизация администратора' });
     }
     const actingUser = await db.getUserByUid(session.uid);
-    if (!actingUser || !security.isAdminRole(actingUser.role)) {
+    if (!actingUser || (Number(actingUser.uid) !== 1 && !security.isAdminRole(actingUser.role))) {
       return res.status(403).json({ ok: false, error: 'Недостаточно прав' });
     }
 

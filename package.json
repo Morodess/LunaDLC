@@ -1,0 +1,12 @@
+{
+  "name": "lunaclient-site",
+  "version": "1.0.0",
+  "description": "LunaClient Next-Gen Minecraft Client Official Web Portal & API",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

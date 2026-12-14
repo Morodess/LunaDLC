@@ -1,6 +1,19 @@
 const db = require('./db');
 const security = require('./security');
 
+const REDEEM_ATTEMPTS = new Map();
+function checkRateLimit(bucketKey) {
+  const now = Date.now();
+  const rec = REDEEM_ATTEMPTS.get(bucketKey);
+  if (!rec || now > rec.resetAt) {
+    REDEEM_ATTEMPTS.set(bucketKey, { count: 1, resetAt: now + 10 * 60 * 1000 });
+    return true;
+  }
+  if (rec.count >= 6) return false;
+  rec.count += 1;
+  return true;
+}
+
 async function parseReqBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') {
@@ -37,6 +50,10 @@ module.exports = async (req, res) => {
       return res.status(401).json({ ok: false, error: 'Войдите в свой аккаунт, чтобы активировать ключ' });
     }
 
+    if (!checkRateLimit(`uid:${uid}`)) {
+      return res.status(429).json({ ok: false, error: 'Слишком много попыток ввода ключа. Подождите 10 минут.' });
+    }
+
     const user = await db.getUserByUid(uid);
     if (!user) {
       return res.status(404).json({ ok: false, error: 'Пользователь не найден' });
@@ -71,7 +88,15 @@ module.exports = async (req, res) => {
       newSub = keyObj.durationLabel || `${days} дней`;
     }
 
-    const updatedUser = await db.redeemKeyInDb(keyStr, uid, newExpiry, newSub);
+    let updatedUser;
+    try {
+      updatedUser = await db.redeemKeyInDb(keyStr, uid, newExpiry, newSub);
+    } catch (e) {
+      if (e && e.message === 'KEY_ALREADY_USED') {
+        return res.status(400).json({ ok: false, error: 'Этот ключ уже был активирован' });
+      }
+      throw e;
+    }
     const safeUser = security.safeUser(updatedUser);
 
     return res.status(200).json({

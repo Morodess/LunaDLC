@@ -2311,7 +2311,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             }
 
             const now = new Date();
-            const isSubActive = Number(currentUser.uid) === 1 || currentUser.subscription === 'Lifetime' || String(currentUser.role || '').toLowerCase() === 'admin' || (currentUser.subExpiry && new Date(currentUser.subExpiry) >= now && currentUser.subscription !== 'Не активна' && currentUser.subscription !== 'Нет подписки');
+            const isSubActive = (currentUser.subscription === 'Lifetime' || String(currentUser.role || '').toLowerCase() === 'admin' || (currentUser.subExpiry && new Date(currentUser.subExpiry) >= now)) && currentUser.subscription !== 'Не активна' && currentUser.subscription !== 'Нет подписки';
 
             const dlBtn = document.getElementById('cab-download-launcher-btn');
             const dlTxt = document.getElementById('cab-download-launcher-text');
@@ -2332,51 +2332,52 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             }
 
             const btnResetHwid = document.getElementById('btn-self-reset-hwid');
-            if (hasBoundHwid && isSubActive) {
-                // Eligible: display button!
-                btnResetHwid.classList.remove('hidden');
-            } else {
-                // Ineligible (no sub or no HWID bound): DO NOT DISPLAY THE BUTTON
-                btnResetHwid.classList.add('hidden');
+            if (btnResetHwid) {
+                if (hasBoundHwid && isSubActive) {
+                    btnResetHwid.classList.remove('hidden');
+                    btnResetHwid.style.display = 'inline-flex';
+                } else {
+                    btnResetHwid.classList.add('hidden');
+                    btnResetHwid.style.display = 'none';
+                }
             }
 
             // Admin panel visibility: only for Admin / UID 1
             const adminSection = document.getElementById('admin-panel-section');
-            if (Number(currentUser.uid) === 1 || String(currentUser.role || '').toLowerCase() === 'admin') {
-                adminSection.classList.remove('hidden');
-                refreshAdminKeysList();
-            } else {
-                adminSection.classList.add('hidden');
+            if (adminSection) {
+                if (Number(currentUser.uid) === 1 || String(currentUser.role || '').toLowerCase() === 'admin') {
+                    adminSection.classList.remove('hidden');
+                    adminSection.style.display = 'block';
+                    refreshAdminKeysList();
+                } else {
+                    adminSection.classList.add('hidden');
+                    adminSection.style.display = 'none';
+                }
             }
         }
 
         // INSTANT SELF-SERVICE HWID RESET
         async function handleSelfResetHwid() {
             if (!currentUser) return;
-
-            // Direct instant reset - no tickets, no requests!
-            currentUser.hwid = '';
-            
-            // Update in local database
-            const users = getStoredUsers();
-            const idx = users.findIndex(u => u.uid === currentUser.uid);
-            if (idx !== -1) {
-                users[idx].hwid = '';
-                saveStoredUsers(users);
-            }
-            localStorage.setItem('luna_active_user', JSON.stringify(currentUser));
-
-            // Serverless API call if available
             try {
-                await fetch('/api/hwid', {
+                const res = await fetch('/api/hwid', {
                     method: 'POST',
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
-                    body: JSON.stringify({ uid: currentUser.uid })
+                    body: JSON.stringify({ action: 'reset', uid: currentUser.uid })
                 });
-            } catch (err) {}
-
-            showToast("HWID успешно сброшен! Теперь вы можете авторизоваться с нового компьютера.");
-            updateCabinetUI();
+                const data = await res.json();
+                if (!data.ok) {
+                    showToast('Ошибка: ' + (data.error || 'Не удалось сбросить HWID'));
+                    return;
+                }
+                currentUser.hwid = '';
+                if (data.user) currentUser = { ...currentUser, ...data.user };
+                localStorage.setItem('luna_active_user', JSON.stringify(currentUser));
+                showToast(data.message || "HWID успешно сброшен! Теперь вы можете авторизоваться с нового компьютера.");
+                renderCabinetUI();
+            } catch (err) {
+                showToast("Ошибка сети при сбросе HWID");
+            }
         }
 
         // REDEEM LICENSE KEY

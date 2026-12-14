@@ -84,11 +84,11 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 3. Generate Subscription Key
+    // 3. Generate Subscription Key (64-bit CSPRNG: LUNA-XXXX-XXXX-XXXX-XXXX)
     if (action === 'generate_key') {
       const plan = body.plan || '30d';
       const randChunk = () => crypto.randomBytes(2).toString('hex').toUpperCase();
-      const key = `LUNA-${randChunk()}-${randChunk()}-${randChunk()}`;
+      const key = `LUNA-${randChunk()}-${randChunk()}-${randChunk()}-${randChunk()}`;
 
       let label = '30 дней (1 месяц)';
       if (plan === '7d') label = '7 дней';

@@ -102,13 +102,14 @@ module.exports = async (req, res) => {
     const providedPassword = (body.password || '').trim();
     const ownsAccount = (session && Number(session.uid) === uid)
         || (providedPassword && security.verifyPassword(providedPassword, user.password))
-        || security.isAdminRole(session && session.role);
+        || (session && (Number(session.uid) === 1 || security.isAdminRole(session.role)));
     if (!ownsAccount) {
       return res.status(401).json({ ok: false, error: 'Требуется авторизация: войдите в аккаунт на сайте' });
     }
 
-    const isSubActive = user.subscription === 'Lifetime' || (user.subExpiry && new Date(user.subExpiry) >= new Date());
-    if (!isSubActive && user.role !== 'Admin') {
+    const isSubActive = (user.subscription === 'Lifetime' || (user.subExpiry && new Date(user.subExpiry) >= new Date()))
+        && user.subscription !== 'Не активна' && user.subscription !== 'Нет подписки';
+    if (!isSubActive && !security.isAdminRole(user.role) && Number(user.uid) !== 1) {
       return res.status(403).json({ ok: false, error: 'Сброс HWID недоступен без активной подписки' });
     }
 

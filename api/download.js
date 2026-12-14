@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
 
     const now = new Date();
     const rLower = (user.role || '').toLowerCase();
-    const isPrivileged = user.subscription === 'Lifetime' || rLower === 'admin' || rLower === 'vip' || rLower === 'media' || rLower === 'dev';
+    const isPrivileged = user.subscription === 'Lifetime' || rLower === 'admin' || rLower === 'dev';
     const isSubActive = isPrivileged || (user.subExpiry && new Date(user.subExpiry) >= now && user.subscription !== 'Не активна' && user.subscription !== 'Нет подписки');
 
     if (!isSubActive) {

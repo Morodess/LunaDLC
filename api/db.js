@@ -358,10 +358,13 @@ async function redeemKeyInDb(keyStr, uid, newExpiry, subscriptionLabel) {
 
   if (pool) {
     await initPostgres();
-    await pool.query(
-      `UPDATE license_keys SET used = TRUE, used_by_uid = $1, used_at = $2 WHERE UPPER(key) = $3`,
+    const keyRes = await pool.query(
+      `UPDATE license_keys SET used = TRUE, used_by_uid = $1, used_at = $2 WHERE UPPER(key) = $3 AND used = FALSE RETURNING *`,
       [numericUid, now, cleanKey]
     );
+    if (keyRes.rowCount === 0) {
+      throw new Error('KEY_ALREADY_USED');
+    }
     const updatedUser = await pool.query(
       `UPDATE users SET subscription = $1, sub_expiry = $2 WHERE uid = $3 RETURNING *`,
       [subscriptionLabel, newExpiry, numericUid]

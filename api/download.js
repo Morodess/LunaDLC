@@ -25,7 +25,31 @@ module.exports = async (req, res) => {
       return res.status(403).json({ ok: false, error: 'Скачивание лаунчера доступно только с активной подпиской' });
     }
 
-    const target = process.env.LAUNCHER_DOWNLOAD_URL || '/LunaLauncher.exe';
+    const target = process.env.LAUNCHER_DOWNLOAD_URL || '';
+    if (!target) {
+      return res.status(503).json({
+        ok: false,
+        error: 'LAUNCHER_DOWNLOAD_URL не настроен на сервере (загрузите LunaLauncher.exe в приватное хранилище/Blob и укажите URL в Vercel Env).'
+      });
+    }
+
+    if (target.startsWith('http://') || target.startsWith('https://')) {
+      const headers = {};
+      if (process.env.LAUNCHER_DOWNLOAD_AUTH) {
+        headers['Authorization'] = process.env.LAUNCHER_DOWNLOAD_AUTH;
+      }
+      const upstream = await fetch(target, { headers, redirect: 'follow' });
+      if (!upstream.ok) {
+        return res.status(502).json({ ok: false, error: `Ошибка загрузки бинарника (${upstream.status})` });
+      }
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Disposition', 'attachment; filename="LunaLauncher.exe"');
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Length', String(buf.length));
+      return res.status(200).send(buf);
+    }
+
     res.writeHead(302, { Location: target });
     return res.end();
   } catch (err) {

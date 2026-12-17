@@ -1,0 +1,20 @@
+{
+  "ram_gb": 6,
+  "resolution": "1920x1080",
+  "close_after_launch": false,
+  "nickname": "TOmoro",
+  "java_path": "",
+  "jvm_args": "",
+  "active_account": "TOmoro",
+  "auth_username": "TOmoro",
+  "auth_password": "GENSIS2323",
+  "auth_uid": 1,
+  "auth_role": "Admin",
+  "auth_sub": "Lifetime",
+  "auth_sub_expiry": "2099-12-31",
+  "remember_me": true,
+  "site_url": "https://lunadlc.vercel.app",
+  "accounts": [
+    "TOmoro"
+  ]
+}

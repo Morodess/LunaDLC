@@ -814,7 +814,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                         Версия 1.0 beta • Windows 10/11 x64 • Fabric 26.3 • Двусторонняя RSA-2048 авторизация
                     </p>
                 </div>
-                <a id="cab-download-launcher-btn" href="/LunaLauncher.exe" download class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition flex items-center justify-center space-x-2 self-start sm:self-auto shadow-sm">
+                <a id="cab-download-launcher-btn" href="#" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition flex items-center justify-center space-x-2 self-start sm:self-auto shadow-sm">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span id="cab-download-launcher-text">Скачать LunaLauncher (.exe)</span>
                 </a>
@@ -2317,7 +2317,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             const dlTxt = document.getElementById('cab-download-launcher-text');
             if (dlBtn && dlTxt) {
                 if (isSubActive) {
-                    dlBtn.setAttribute('href', '/api/download?token=' + encodeURIComponent(authToken || ''));
+                    dlBtn.setAttribute('href', '/api/download?token=' + encodeURIComponent((currentUser && currentUser.token) || ''));
                     dlBtn.setAttribute('download', '');
                     dlBtn.className = "px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition flex items-center justify-center space-x-2 self-start sm:self-auto shadow-sm";
                     dlBtn.onclick = null;

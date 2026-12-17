@@ -29,28 +29,16 @@ module.exports = async (req, res) => {
     if (!target) {
       return res.status(503).json({
         ok: false,
-        error: 'LAUNCHER_DOWNLOAD_URL не настроен на сервере (загрузите LunaLauncher.exe в приватное хранилище/Blob и укажите URL в Vercel Env).'
+        error: 'LAUNCHER_DOWNLOAD_URL не настроен на сервере.'
       });
     }
 
-    if (target.startsWith('http://') || target.startsWith('https://')) {
-      const headers = {};
-      if (process.env.LAUNCHER_DOWNLOAD_AUTH) {
-        headers['Authorization'] = process.env.LAUNCHER_DOWNLOAD_AUTH;
-      }
-      const upstream = await fetch(target, { headers, redirect: 'follow' });
-      if (!upstream.ok) {
-        return res.status(502).json({ ok: false, error: `Ошибка загрузки бинарника (${upstream.status})` });
-      }
-      const buf = Buffer.from(await upstream.arrayBuffer());
-      res.setHeader('Content-Type', 'application/octet-stream');
-      res.setHeader('Content-Disposition', 'attachment; filename="LunaLauncher.exe"');
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Content-Length', String(buf.length));
-      return res.status(200).send(buf);
-    }
-
-    res.writeHead(302, { Location: target });
+    // Redirect to the release asset URL (Vercel Serverless Functions have a 4.5MB response body limit,
+    // so a 24MB .exe cannot be buffered through res.send()).
+    res.writeHead(302, {
+      Location: target,
+      'Cache-Control': 'no-store'
+    });
     return res.end();
   } catch (err) {
     console.error('[API/download] Error:', err);

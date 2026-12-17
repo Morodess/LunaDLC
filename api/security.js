@@ -13,12 +13,7 @@ const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 14; // two weeks
 
 function secret() {
   if (process.env.TOKEN_SECRET) return process.env.TOKEN_SECRET;
-  if (!secret.cached) {
-    // Deterministic fallback across all Vercel serverless functions when TOKEN_SECRET is not explicitly set
-    const seed = process.env.POSTGRES_URL || process.env.DATABASE_URL || 'luna_client_26_3_hmac_fallback_secret_v1';
-    secret.cached = crypto.createHash('sha256').update(seed).digest('hex');
-  }
-  return secret.cached;
+  throw new Error('TOKEN_SECRET is required');
 }
 
 function base64url(input) {
@@ -38,10 +33,11 @@ function sign(payload) {
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function issueToken(user) {
+function issueToken(user, device) {
   if (!user || !user.uid) return null;
   const payload = {
     uid: user.uid,
+    ...(device ? {device} : {}),
     role: user.role || 'User',
     exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS
   };
@@ -136,7 +132,81 @@ function safeUser(user) {
   return copy;
 }
 
-module.exports = {
+function entitled(user) {
+  return !!user && Number(user.uid)>0 && Number(user.uid)!==777 &&
+    (user.subscription === 'Lifetime' || ['admin','dev'].includes(String(user.role).toLowerCase()) ||
+    (user.subscription && !['Не активна','Нет подписки'].includes(user.subscription) &&
+      Date.parse(user.subExpiry) >= Date.now()));
+}
+
+function releaseHash() {
+  const hash = (process.env.LUNA_JAR_SHA256 || '').trim().toLowerCase();
+  return /^[a-f0-9]{64}$/.test(hash) ? hash : null;
+}
+
+function launchMac(encoded) {
+  return crypto.createHmac('sha256', secret()).update('luna/launch/4:' + encoded).digest();
+}
+
+function challenge(user, body) {
+  if (typeof body.publicKey !== 'string' || !/^[A-Za-z0-9_-]{59}$/.test(body.publicKey)) return null;
+  try {
+    const key = crypto.createPublicKey({key:Buffer.from(body.publicKey,'base64url'),format:'der',type:'spki'});
+    if (key.asymmetricKeyType !== 'ed25519') return null;
+  } catch { return null; }
+  const iat = Math.floor(Date.now()/1000);
+  const claims = {uid:user.uid,hwid:body.hwid,sha256:body.sha256,publicKey:body.publicKey,
+    iat,exp:iat+60,nonce:crypto.randomBytes(32).toString('hex')};
+  const data = base64url(JSON.stringify(claims));
+  return data+'.'+launchMac(data).toString('base64url');
+}
+
+async function confirmLaunch(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  const fail=(status,error)=>res.status(status).json({ok:false,error});
+  if (req.method !== 'POST') return fail(405,'POST required');
+  if (!process.env.TOKEN_SECRET || process.env.TOKEN_SECRET.length<32) return fail(503,'Сервер не настроен');
+  const body=req.body || {};
+  const session=verifyToken(body.token);
+  if (!session || !session.device || session.device!==body.hwid) return fail(401,'Повторите вход');
+  const ticket=body.ticket;
+  if (typeof ticket!=='string' || ticket.length>2048 || typeof body.proof!=='string' || body.proof.length!==86)
+    return fail(400,'Некорректный запрос LunaGuard');
+  const [encoded,tag,extra]=ticket.split('.');
+  const mac=Buffer.from(tag||'','base64url');
+  if (extra!==undefined || mac.length!==32 || !crypto.timingSafeEqual(mac,launchMac(encoded)))
+    return fail(403,'Подпись сессии не совпадает');
+  const c=JSON.parse(fromBase64url(encoded));
+  const now=Math.floor(Date.now()/1000);
+  if (c.exp<=now || c.iat>now || c.exp-c.iat!==60) return fail(410,'Время запуска истекло');
+  if (c.uid!==session.uid || c.hwid!==session.device || c.sha256!==releaseHash())
+    return fail(403,'Профиль, устройство или версия изменились');
+  if (!crypto.verify(null, Buffer.from(ticket), {key:Buffer.from(c.publicKey,'base64url'),format:'der',type:'spki'},
+      Buffer.from(body.proof,'base64url'))) return fail(403,'LunaGuard не подтвердил сессию');
+  const db=require('./db');
+  const user=await db.getUserByUid(c.uid);
+  if (!entitled(user) || String(user.hwid).toUpperCase()!==c.hwid) return fail(403,'Проверьте подписку и устройство');
+  const pem=process.env.LUNA_LAUNCH_PRIVATE_KEY;
+  if (!pem) return fail(503,'Не задан ключ подписи');
+  const payload=base64url(JSON.stringify({protocol:4,uid:c.uid,hwid:c.hwid,sha256:c.sha256,exp:c.exp,
+    ticketHash:crypto.createHash('sha256').update(ticket).digest('hex'),
+    minecraft:'26.3',configApi:'/api/configs',role:user.role||'User'}));
+  const signature=crypto.sign('RSA-SHA256',Buffer.from(payload),pem.replace(/\\n/g,'\n')).toString('base64url');
+  if (!await db.consumeLaunch(c.nonce,c.exp)) return fail(409,'Сессия уже использована или истекла');
+  return res.status(200).json({ok:true,payload,signature});
+}
+
+async function endpoint(req,res) {
+  try {return await confirmLaunch(req,res);}
+  catch (error) {
+    console.error('[LunaGuard]',error.code || error.name);
+    return res.status(503).json({ok:false,error:'Проверьте ключ подписи и БД сервера'});
+  }
+}
+
+module.exports = Object.assign(endpoint, {
+  entitled, releaseHash, challenge,
+
   issueToken,
   verifyToken,
   tokenFromRequest,
@@ -147,4 +217,4 @@ module.exports = {
   isHashedPassword,
   verifyPassword,
   safeUser
-};
+});

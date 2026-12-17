@@ -4,7 +4,7 @@
   "description": "LunaClient Next-Gen Minecraft Client Official Web Portal & API",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve ."
+    "start": "node server.js"
   },
   "dependencies": {
     "pg": "^8.23.1"

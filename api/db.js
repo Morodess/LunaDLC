@@ -521,7 +521,29 @@ async function incrementConfigDownloads(id) {
   }
 }
 
+// A unique insert is the redemption point across serverless instances.
+const localRedemptions = new Map();
+async function consumeLaunch(nonce, expires) {
+  const now = Math.floor(Date.now()/1000);
+  if (expires <= now) return false;
+  if (!pool) {
+    if (process.env.VERCEL || process.env.NODE_ENV === 'production')
+      throw new Error('Launch redemption requires Postgres in production');
+    for (const [id, end] of localRedemptions) if (end <= now) localRedemptions.delete(id);
+    if (localRedemptions.has(nonce)) return false;
+    localRedemptions.set(nonce, expires);
+    return true;
+  }
+  await pool.query('CREATE TABLE IF NOT EXISTS luna_redemptions (nonce TEXT PRIMARY KEY, expires BIGINT NOT NULL)');
+  await pool.query('DELETE FROM luna_redemptions WHERE expires <= EXTRACT(EPOCH FROM NOW())');
+  const result = await pool.query(
+    'INSERT INTO luna_redemptions SELECT $1::text, $2::bigint WHERE $2::bigint > EXTRACT(EPOCH FROM NOW()) ON CONFLICT DO NOTHING',
+    [nonce, expires]);
+  return result.rowCount === 1;
+}
+
 module.exports = {
+  consumeLaunch,
   isPostgres: !!pool,
   getUserByName,
   getUserByUid,

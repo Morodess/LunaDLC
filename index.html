@@ -201,6 +201,34 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(120, 120, 120, 0.45);
         }
+
+        html.dark {
+            --bg-primary: #0a0c15;
+            --bg-card: rgba(25, 30, 50, .72);
+            --border-subtle: rgba(161, 181, 255, .13);
+            --border-strong: rgba(180, 193, 255, .25);
+            --text-muted: #a7b0cb;
+        }
+        html.dark body {
+            background-image: radial-gradient(ellipse at 17% 8%, #242754 0, transparent 43rem),
+                              radial-gradient(ellipse at 92% 23%, #17294b 0, transparent 40rem);
+            background-repeat: no-repeat;
+        }
+        .dark .luna-glass, .dark .bg-noirCard {
+            background-image: linear-gradient(145deg, rgba(167, 182, 255, .13), transparent 58%);
+            box-shadow: inset 0 1px rgba(240, 244, 255, .10), 0 16px 40px -28px #050615;
+        }
+        .dark .luna-glass-btn:hover { border-color: #9da9ee; box-shadow: 0 14px 28px -17px #847cff; }
+        .luna-view-enter { animation: luna-enter .38s cubic-bezier(.22, 1, .36, 1) both; }
+        @keyframes luna-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+        .luna-market-card { position: relative; transition: transform .24s ease, box-shadow .24s ease; }
+        .luna-market-card:hover, .luna-market-card:focus-within { transform: translateY(-4px); }
+        .luna-market-card:focus-within { outline: 1px solid #919cf1; outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .luna-view-enter { animation: none; }
+            .luna-glass-btn, .luna-market-card { transition: none; transform: none !important; }
+        }
     </style>
 </head>
 <body class="font-sans min-h-screen selection:bg-neutral-800 selection:text-white dark:selection:bg-white dark:selection:text-black antialiased overflow-x-hidden">
@@ -249,8 +277,9 @@
                     <!-- Links -->
                     <nav class="hidden md:flex items-center space-x-6 text-sm text-noirTextMuted font-medium">
                         <button onclick="navigateTab('main')" class="hover:text-noirText transition-colors">Главная</button>
-                        <a href="#compare-section" class="hover:text-noirText transition-colors">Сравнение</a>
-                        <a href="#pricing-section" class="hover:text-noirText transition-colors">Тарифы</a>
+                        <a href="#compare-section" onclick="navigateTab('main')" class="hover:text-noirText transition-colors">Сравнение</a>
+                        <button onclick="navigateTab('market')" class="hover:text-noirText transition-colors">Маркет</button>
+                        <a href="#pricing-section" onclick="navigateTab('main')" class="hover:text-noirText transition-colors">Тарифы</a>
                         <button onclick="navigateTab('webconfigs')" class="hover:text-noirText transition-colors flex items-center space-x-1.5">
                             <span>Web-конфиги</span>
                             <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-neutral-300 font-mono">Cloud</span>
@@ -260,6 +289,7 @@
 
                 <!-- Right Controls: Theme Switcher & Account -->
                 <div class="flex items-center space-x-3">
+                    <button onclick="navigateTab('market')" class="md:hidden text-sm text-noirText">Маркет</button>
                     <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-xl border border-noirBorder hover:border-noirBorderStrong text-noirText transition-all" title="Сменить тему">
                         <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
                     </button>
@@ -627,6 +657,39 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
         </main>
 
         <!-- VIEW 2: DEDICATED WEB-CONFIGS PAGE (SPA ROUTE) -->
+
+        <main id="view-market" class="hidden flex-grow relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-16 w-full">
+            <div class="max-w-2xl mb-10">
+                <h1 class="text-4xl sm:text-5xl font-bold tracking-tight">Маркет Luna</h1>
+                <p class="mt-4 text-noirTextMuted">Выбери подписку или загляни в каталог конфигов сообщества.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <article class="luna-glass luna-market-card rounded-3xl p-6 flex flex-col gap-4">
+                    <h2 class="font-semibold">1 месяц</h2>
+                    <p class="text-3xl font-bold">150 ₽</p>
+                    <p class="text-sm text-noirTextMuted grow">Доступ на 30 дней</p>
+                    <button onclick="buyPlan('1 месяц (150 руб.)')" class="luna-glass-btn rounded-xl px-4 py-2.5 text-sm font-medium">Оформить в Telegram</button>
+                </article>
+                <article class="luna-glass luna-market-card rounded-3xl p-6 flex flex-col gap-4">
+                    <h2 class="font-semibold">6 месяцев</h2>
+                    <p class="text-3xl font-bold">300 ₽</p>
+                    <p class="text-sm text-noirTextMuted grow">Доступ на полгода</p>
+                    <button onclick="buyPlan('6 месяцев (300 руб.)')" class="luna-glass-btn rounded-xl px-4 py-2.5 text-sm font-medium">Оформить в Telegram</button>
+                </article>
+                <article class="luna-glass luna-market-card rounded-3xl p-6 flex flex-col gap-4">
+                    <h2 class="font-semibold">Навсегда</h2>
+                    <p class="text-3xl font-bold">400 ₽</p>
+                    <p class="text-sm text-noirTextMuted grow">Бессрочный доступ</p>
+                    <button onclick="buyPlan('Навсегда (400 руб.)')" class="luna-glass-btn rounded-xl px-4 py-2.5 text-sm font-medium">Оформить в Telegram</button>
+                </article>
+                <article class="luna-glass luna-market-card rounded-3xl p-6 flex flex-col gap-4">
+                    <h2 class="font-semibold">Web-конфиги</h2>
+                    <p class="text-3xl font-bold">Каталог</p>
+                    <p class="text-sm text-noirTextMuted grow">Профили от сообщества Luna.</p>
+                    <button onclick="navigateTab('webconfigs')" class="luna-glass-btn rounded-xl px-4 py-2.5 text-sm font-medium">Открыть конфиги</button>
+                </article>
+            </div>
+        </main>
         <main id="view-webconfigs" class="hidden flex-grow flex flex-col relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-12 w-full">
             <div class="flex items-center justify-between border-b border-noirBorder pb-6 mb-10">
                 <div class="space-y-1">
@@ -1477,11 +1540,17 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
             const viewConfigs = document.getElementById('view-webconfigs');
             const viewCabinet = document.getElementById('view-cabinet');
 
+            const viewMarket = document.getElementById('view-market');
+            viewMarket.classList.add('hidden');
             viewMain.classList.add('hidden');
             viewConfigs.classList.add('hidden');
             viewCabinet.classList.add('hidden');
 
-            if (tabName === 'webconfigs') {
+            if (tabName === 'market') {
+                if (cabinetPollTimer) { clearInterval(cabinetPollTimer); cabinetPollTimer = null; }
+                viewMarket.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            } else if (tabName === 'webconfigs') {
                 if (cabinetPollTimer) { clearInterval(cabinetPollTimer); cabinetPollTimer = null; }
                 viewConfigs.classList.remove('hidden');
                 loadWebConfigs();
@@ -1497,6 +1566,12 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                 if (cabinetPollTimer) { clearInterval(cabinetPollTimer); cabinetPollTimer = null; }
                 viewMain.classList.remove('hidden');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            const visible = [viewMain, viewMarket, viewConfigs, viewCabinet].find(view => !view.classList.contains('hidden'));
+            if (visible) {
+                visible.classList.remove('luna-view-enter');
+                void visible.offsetWidth;
+                visible.classList.add('luna-view-enter');
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -1921,22 +1996,7 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     return;
                 }
             } catch (err) {
-                // Offline fallback
-                const users = getStoredUsers();
-                const userByName = users.find(u => u.username.toLowerCase() === usernameInput.toLowerCase());
-                if (!userByName) {
-                    showAuthError("Пользователь с таким никнеймом не найден");
-                    return;
-                }
-                if (userByName.password !== passwordInput) {
-                    showAuthError("Неверный пароль. Проверьте правильность ввода.");
-                    return;
-                }
-                currentUser = userByName;
-                localStorage.setItem('luna_active_user', JSON.stringify(currentUser));
-                showToast(`Вход выполнен! Реальный UID: #${currentUser.uid}`);
-                closeAuthModal();
-                navigateTab('cabinet');
+                showAuthError("Нет связи с сервером авторизации. Повтори вход позже.");
             }
         }
 
@@ -2195,8 +2255,12 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
         }
 
         // REAL-TIME PROFILE & HWID REFRESH
+        window.addEventListener('focus', () => {
+            if (cabinetPollTimer) refreshUserProfile(false);
+        });
         async function refreshUserProfile(showNotice = false) {
             if (!currentUser || !currentUser.uid) return;
+            const account = currentUser;
             try {
                 const res = await fetch('/api/auth', {
                     method: 'POST',
@@ -2204,14 +2268,15 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     body: JSON.stringify({ action: 'get_profile', uid: currentUser.uid })
                 });
                 const data = await res.json();
+                if (currentUser !== account) return;
                 if (res.status === 401) {
-                    if (!currentUser._authWarned) {
+                    if (showNotice || !currentUser._authWarned) {
                         currentUser._authWarned = true;
                         showToast('Сессия устарела — войдите в кабинет ещё раз');
                     }
                     return;
                 }
-                if (data.ok && data.user) {
+                if (res.ok && data.ok && data.user && Number(data.user.uid) === Number(account.uid)) {
                     if (!data.user.hwid && data.hwid) data.user.hwid = data.hwid;
                     if (data.role) data.user.role = data.role;
                     const prevHwid = (currentUser.hwid || '').trim();
@@ -2231,20 +2296,9 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
                     else if (showNotice) showToast("Данные профиля обновлены!");
                     return;
                 }
-            } catch (err) {}
-
-            // Offline fallback — never wipe a known bound HWID with empty local data
-            const users = getStoredUsers();
-            const fresh = users.find(u => u.uid === currentUser.uid);
-            if (fresh) {
-                const merged = { ...currentUser, ...fresh };
-                if (!isHwidBound(fresh.hwid) && isHwidBound(currentUser.hwid)) {
-                    merged.hwid = currentUser.hwid;
-                }
-                currentUser = merged;
-                localStorage.setItem('luna_active_user', JSON.stringify(currentUser));
-                renderCabinetUI();
-                if (showNotice) showToast("Данные профиля обновлены!");
+                if (showNotice) showToast("Не удалось обновить HWID. HTTP " + res.status);
+            } catch (err) {
+                if (showNotice) showToast("Профиль не обновлён. Проверь соединение.");
             }
         }
 

@@ -59,6 +59,18 @@ async function initPostgres() {
           used_at VARCHAR(32)
         );
 
+        CREATE TABLE IF NOT EXISTS market_items (
+          code VARCHAR(9) PRIMARY KEY,
+          kind VARCHAR(6) NOT NULL CHECK (kind IN ('config', 'lua')),
+          owner INTEGER NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+          title VARCHAR(64) NOT NULL,
+          description VARCHAR(300) NOT NULL,
+          cover TEXT,
+          content JSONB NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS market_items_kind_date ON market_items (kind, created_at DESC);
+
         CREATE TABLE IF NOT EXISTS shared_configs (
           id SERIAL PRIMARY KEY,
           name VARCHAR(64) NOT NULL,
@@ -545,6 +557,10 @@ async function consumeLaunch(nonce, expires) {
 module.exports = {
   consumeLaunch,
   isPostgres: !!pool,
+  async marketQuery(sql, args) {
+    await initPostgres();
+    return pool.query(sql, args);
+  },
   getUserByName,
   getUserByUid,
   createUser,

@@ -211,6 +211,13 @@
         }
         html.dark { --bg-primary: #101113; --bg-card: #181a1d; --border-subtle: #2b2e33; --text-muted: #a4a8af; }
         body:has(#view-market:not(.hidden)) canvas { visibility: hidden; }
+        .market-heading { padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(135deg,var(--bg-card),var(--bg-primary)); border:1px solid var(--border-subtle); border-radius:14px; }
+        .market-heading p { max-width:42rem; color:var(--text-muted); margin-top:.75rem; }
+        #market-status:not(:empty) { margin-top:1.25rem; border:1px solid var(--border-subtle); background:var(--bg-card); border-radius:10px; padding:1.25rem; }
+        #market-status:empty { padding:0; }
+        #market-items:not(:empty) { margin-top:1rem; }
+        .market-toolbar > button:last-child { background:var(--text-primary); color:var(--bg-primary); font-weight:600; }
+        .market-toolbar > button:last-child:hover { background:var(--text-muted); }
         .market-toolbar { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:space-between; margin-top:1.25rem; }
         .market-toolbar button, .market-card button { padding:.5rem .85rem; border:1px solid var(--border-subtle); border-radius:6px; }
         .market-toolbar button[aria-pressed=true], .market-toolbar button:hover, .market-card button:hover { background:var(--bg-card); border-color:var(--text-muted); }
@@ -663,7 +670,10 @@ Luna.registerHook(<span class="text-neutral-400">"onPacketReceive"</span>, <span
         <!-- VIEW 2: DEDICATED WEB-CONFIGS PAGE (SPA ROUTE) -->
 
         <main id="view-market" class="hidden flex-grow relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-12 w-full">
-            <h1 class="text-4xl font-semibold tracking-tight">Маркет</h1>
+            <header class="market-heading">
+                <h1 class="text-4xl font-semibold tracking-tight">Маркет Luna</h1>
+                <p>Профили и Lua-скрипты сообщества. Коды LC импортируются прямо из чата Minecraft.</p>
+            </header>
             <div class="market-toolbar">
                 <div role="group" aria-label="Категории маркета">
                     <button id="market-config" type="button" aria-pressed="true" onclick="loadMarket('config')">Конфиги</button>
@@ -3029,6 +3039,145 @@ end)</code></pre>
             requestAnimationFrame(draw);
         })();
     </script>
-<script defer src="/market.js"></script>
+<script>
+let marketKind = 'config';
+let marketRequest = 0;
+const marketStatus = () => document.getElementById('market-status');
+
+async function marketApi(url = '', options) {
+    const response = await fetch('/api/market' + url, options);
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Маркет недоступен');
+    return data;
+}
+
+async function loadMarket(kind = marketKind, page = 0) {
+    marketKind = kind;
+    const seq = ++marketRequest;
+    for (const type of ['config', 'lua']) document.getElementById('market-' + type).setAttribute('aria-pressed', String(type === kind));
+    const grid = document.getElementById('market-items');
+    grid.querySelector("[data-market-more]")?.remove();
+    if (!page) grid.replaceChildren();
+    marketStatus().textContent = 'Загрузка…';
+    try {
+        const { items, more } = await marketApi('?kind=' + kind + '&page=' + page);
+        if (seq !== marketRequest) return;
+        marketStatus().textContent = items.length || page ? '' : (kind === 'lua' ? 'Пока нет Lua-скриптов. Нажми «Опубликовать» и вставь исходник Lua.' : 'Пока нет конфигов. Нажми «Опубликовать» и вставь экспорт из игры.');
+        for (const item of items) {
+            const card = document.createElement('article');
+            card.className = 'market-card';
+            const cover = document.createElement(item.cover ? 'img' : 'div');
+            if (item.cover) {
+                cover.src = item.cover;
+                cover.alt = '';
+                cover.loading = 'lazy';
+            } else {
+                cover.className = 'market-cover';
+                cover.textContent = item.kind === 'lua' ? '.lua' : '.cfg';
+            }
+            const details = document.createElement('div');
+            details.className = 'p-4 space-y-3 break-words';
+            for (const [tag, value] of [['h2', item.title], ['p', item.description], ['small', item.author]]) {
+                const node = document.createElement(tag);
+                node.textContent = value;
+                details.append(node);
+            }
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.textContent = 'Копировать ' + item.code;
+            copy.onclick = async () => {
+                try { await navigator.clipboard.writeText(item.code); marketStatus().textContent = 'В игре введи .market ' + item.code; }
+                catch { marketStatus().textContent = 'Код публикации — ' + item.code; }
+            };
+            details.append(copy);
+            if (currentUser && (Number(currentUser.uid) === Number(item.owner) || Number(currentUser.uid) === 1)) {
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = 'Удалить';
+                remove.onclick = async () => {
+                    if (!confirm('Удалить публикацию «' + item.title + '»?')) return;
+                    try { await marketApi('?code=' + item.code, { method: 'DELETE', headers: authHeaders() }); loadMarket(); }
+                    catch (error) { marketStatus().textContent = error.message; }
+                };
+                details.append(remove);
+            }
+            card.append(cover, details);
+            grid.append(card);
+        }
+        if (more) {
+            const next = document.createElement('button');
+            next.type = 'button';
+            next.dataset.marketMore = '';
+            next.className = 'col-span-full market-card p-3';
+            next.textContent = 'Показать ещё';
+            next.onclick = () => loadMarket(kind, page + 1);
+            grid.append(next);
+        }
+    } catch (error) {
+        if (seq === marketRequest) marketStatus().textContent = error.message;
+    }
+}
+
+function openMarketPublish() {
+    if (!currentUser?.token) { marketStatus().textContent = 'Войди в аккаунт для публикации.'; return; }
+    document.getElementById('market-form').elements.kind.value = marketKind;
+    document.getElementById('market-publish-status').textContent = '';
+    document.getElementById('market-publish').showModal();
+}
+
+async function coverData(file) {
+    if (!file?.size) return null;
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12_000_000)
+        throw new Error('Выбери JPEG, PNG или WebP до 12 МБ.');
+    const image = await createImageBitmap(file);
+    try {
+        const scale = Math.min(1, 720 / image.width, 720 / image.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        for (const quality of [.84, .70, .52, .33]) {
+            const result = canvas.toDataURL('image/webp', quality);
+            if (result.length <= 140000) return result;
+        }
+        throw new Error('Обложка слишком большая после сжатия.');
+    } finally { image.close(); }
+}
+
+document.getElementById('market-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const status = document.getElementById('market-publish-status');
+    event.submitter.disabled = true;
+    try {
+        const payload = Object.fromEntries(data);
+        payload.cover = await coverData(payload.cover);
+        const result = await marketApi('', {
+            method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload)
+        });
+        document.getElementById('market-publish').close();
+        form.reset();
+        await loadMarket(payload.kind);
+        const message = marketStatus();
+        message.textContent = 'Опубликовано — ' + result.code + ' ';
+        const copyCode = document.createElement('button');
+        copyCode.type = 'button';
+        copyCode.className = 'underline';
+        copyCode.textContent = 'Копировать код';
+        copyCode.onclick = async () => {
+            try { await navigator.clipboard.writeText(result.code); copyCode.textContent = 'Скопировано'; }
+            catch { copyCode.textContent = result.code; }
+        };
+        message.append(copyCode);
+    } catch (error) { status.textContent = error.message; }
+    finally { event.submitter.disabled = false; }
+});
+const requestedMarket = new URLSearchParams(location.search).get('market');
+if (requestedMarket === 'config' || requestedMarket === 'lua') {
+    marketKind = requestedMarket;
+    navigateTab('market');
+}
+</script>
 </body>
 </html>
